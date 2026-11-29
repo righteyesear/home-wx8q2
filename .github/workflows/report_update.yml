@@ -80,9 +80,12 @@ jobs:
           git add reports/weekly/ reports/index.json
           if ! git diff --staged --quiet; then
             git commit -m "📈 Update current weekly draft [$(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')]"
-            git pull --rebase origin main
-            git push
-            echo "✅ Current weekly draft committed"
+            for attempt in 1 2 3; do
+              git pull --rebase origin main && git push && exit 0
+              echo "⚠️ Push attempt $attempt failed, retrying..."
+              sleep $((attempt * 3))
+            done
+            exit 1
           else
             echo "No changes to commit"
           fi
@@ -139,9 +142,12 @@ jobs:
           git add reports/
           if ! git diff --staged --quiet; then
             git commit -m "📊🤖 Weekly report with AI analysis [$(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')]"
-            git pull --rebase origin main
-            git push
-            echo "✅ Weekly AI report committed"
+            for attempt in 1 2 3; do
+              git pull --rebase origin main && git push && exit 0
+              echo "⚠️ Push attempt $attempt failed, retrying..."
+              sleep $((attempt * 3))
+            done
+            exit 1
           else
             echo "No changes to commit"
           fi
@@ -198,9 +204,12 @@ jobs:
           git add reports/
           if ! git diff --staged --quiet; then
             git commit -m "📊🤖 Monthly report with AI analysis [$(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')]"
-            git pull --rebase origin main
-            git push
-            echo "✅ Monthly AI report committed"
+            for attempt in 1 2 3; do
+              git pull --rebase origin main && git push && exit 0
+              echo "⚠️ Push attempt $attempt failed, retrying..."
+              sleep $((attempt * 3))
+            done
+            exit 1
           else
             echo "No changes to commit"
           fi
@@ -248,9 +257,12 @@ jobs:
           git add reports/
           if ! git diff --staged --quiet; then
             git commit -m "📊 Backfill reports [$(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')]"
-            git pull --rebase origin main
-            git push
-            echo "✅ Backfill committed"
+            for attempt in 1 2 3; do
+              git pull --rebase origin main && git push && exit 0
+              echo "⚠️ Push attempt $attempt failed, retrying..."
+              sleep $((attempt * 3))
+            done
+            exit 1
           else
             echo "No changes to commit"
           fi

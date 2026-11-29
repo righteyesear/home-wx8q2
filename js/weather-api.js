@@ -1,22 +1,51 @@
 // =====================================================
-// weather-api.js - 気象API呼び出し
+// weather-api.js - 気象API呼び出し・データ統合・AI解説読込
 // =====================================================
-// 修正時: Open-Meteo API、スプレッドシート読込、AIコメント取得など
-//
-// 依存: config.js, utils.js, ui.js, charts.js, precipitation.js
+
+function resolveOpenMeteoHourIndex(hourlyTimes, now = new Date()) {
+    if (Array.isArray(hourlyTimes) && hourlyTimes.length > 0) {
+        const jst = typeof getJstNowParts === 'function'
+            ? getJstNowParts(now)
+            : {
+                year: now.getFullYear(),
+                month: now.getMonth() + 1,
+                day: now.getDate(),
+                hour: now.getHours()
+            };
+        const prefix = `${jst.year}-${String(jst.month).padStart(2, '0')}-${String(jst.day).padStart(2, '0')}T${String(jst.hour).padStart(2, '0')}`;
+        const exact = hourlyTimes.findIndex(t => typeof t === 'string' && t.startsWith(prefix));
+        if (exact >= 0) return exact;
+    }
+    return now.getHours();
+}
+
+function setChartSkeletonVisible(ids, visible, message = null) {
+    if (typeof document === 'undefined') return;
+    ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (message !== null) el.textContent = message;
+        el.classList.toggle('hidden', !visible);
+    });
+}
+
+let _fetchAllInFlight = null;
 
 async function fetchAll() {
-    // =====================================================
-    // Progressive Loading: 軽量シート優先
-    // =====================================================
-    // Phase 1A: 軽量シート（現在値・24時間データ）- 最優先で即時表示
-    // Phase 1B: 天気API（同時に読み込み）
-    // Phase 2: 既存シート（年間データ・週間グラフ）- バックグラウンド
+    if (_fetchAllInFlight) return _fetchAllInFlight;
+    _fetchAllInFlight = _executeFetchAll().finally(() => {
+        _fetchAllInFlight = null;
+    });
+    return _fetchAllInFlight;
+}
 
-    // Phase 1A+1B: 軽量シートと天気APIを同時に読み込み（最速で表示）
+async function _executeFetchAll() {
+    // Phase 1A+1B: 軽量シート・天気API・JMA警報を並列取得
     const phase1Promises = [
-        // 軽量シートのSummary（現在の気温・湿度・今日の最高/最低）
-        fetch(SUMMARY_URL).then(r => r.text()).then(csv => {
+        fetch(SUMMARY_URL).then(r => {
+            if (!r.ok) throw new Error(`Summary HTTP ${r.status}`);
+            return r.text();
+        }).then(csv => {
             const lightData = parseSummaryCSV(csv);
             summaryData.currentTemp = lightData.currentTemp;
             summaryData.currentHumidity = lightData.currentHumidity;
@@ -27,30 +56,44 @@ async function fetchAll() {
                 updateUI();
                 loadAIComment();
             }
-            fetchAlerts();
-            console.log('Phase 1A: Light Summary loaded');
         }).catch(e => console.log('Light Summary error:', e)),
 
-        // 軽量シートのData（直近24時間のグラフ用）
-        fetch(RECENT_URL).then(r => r.text()).then(csv => {
+        fetch(RECENT_URL).then(r => {
+            if (!r.ok) throw new Error(`Recent HTTP ${r.status}`);
+            return r.text();
+        }).then(csv => {
             recentData = parseRecentCSV(csv);
-            updateCharts();
+            if (recentData.length > 0) {
+                setChartSkeletonVisible(['chartSkeleton1'], false);
+            }
+            if (typeof markChartsDirty === 'function') {
+                markChartsDirty(['chart24h', 'chartWeek']);
+            }
+            updateChart24h(currentChartHours);
             updateDataAnalysis();
-            console.log('Phase 1A: Recent data loaded', recentData.length, 'records');
-        }).catch(e => console.log('Recent data error:', e)),
+        }).catch(e => {
+            console.log('Recent data error:', e);
+            if (!recentData.length) {
+                setChartSkeletonVisible(['chartSkeleton1'], true, '直近データの取得に失敗しました');
+            }
+        }),
 
-        // 天気API（体感温度・風速・UV指数など）
-        fetch(WEATHER_URL).then(r => r.json()).then(data => {
-            const hour = new Date().getHours();
+        fetch(WEATHER_URL).then(r => {
+            if (!r.ok) throw new Error(`Open-Meteo HTTP ${r.status}`);
+            return r.json();
+        }).then(data => {
+            const hour = resolveOpenMeteoHourIndex(data.hourly?.time);
             const hourlyWeather = data.hourly?.weather_code || [];
             const hourlyPrecip = data.hourly?.precipitation_probability || [];
             const hourlyTemp = data.hourly?.temperature_2m || [];
 
             const futureWeatherCodes = hourlyWeather.slice(hour, hour + 4);
-            const currentCode = data.current?.weather_code || 0;
-            const maxFuturePrecipProb = Math.max(...hourlyPrecip.slice(hour, hour + 4));
+            const futurePrecipSlice = hourlyPrecip.slice(hour, hour + 4).filter(Number.isFinite);
+            const currentCode = data.current?.weather_code ?? 0;
+            const maxFuturePrecipProb = futurePrecipSlice.length > 0 ? Math.max(...futurePrecipSlice) : 0;
             const willWorsen = futureWeatherCodes.some(c => c >= 51) && currentCode < 51;
-            const willImprove = currentCode >= 51 && futureWeatherCodes.every(c => c < 51);
+            const willImprove = currentCode >= 51 && futureWeatherCodes.length > 0 && futureWeatherCodes.every(c => c < 51);
+            const uvSlice = (data.hourly?.uv_index || []).slice(0, 24).filter(Number.isFinite);
 
             weatherData = {
                 weatherCode: currentCode,
@@ -59,11 +102,11 @@ async function fetchAll() {
                 feelsLike: data.current?.apparent_temperature,
                 uvIndex: data.current?.uv_index ?? data.hourly?.uv_index?.[hour] ?? 0,
                 precipProb: hourlyPrecip[hour] || 0,
-                maxUvToday: data.hourly?.uv_index ? Math.max(...data.hourly.uv_index.slice(0, 24)) : 0,
-                futureWeatherCodes: futureWeatherCodes,
-                maxFuturePrecipProb: maxFuturePrecipProb,
-                willWorsen: willWorsen,
-                willImprove: willImprove,
+                maxUvToday: uvSlice.length > 0 ? Math.max(...uvSlice) : 0,
+                futureWeatherCodes,
+                maxFuturePrecipProb,
+                willWorsen,
+                willImprove,
                 tempIn3Hours: hourlyTemp[hour + 3] ?? null,
                 sunrise: data.daily?.sunrise?.[0] || null,
                 sunset: data.daily?.sunset?.[0] || null,
@@ -89,80 +132,61 @@ async function fetchAll() {
                 surfacePressure: data.current?.surface_pressure ?? data.current?.pressure_msl ?? null,
                 cape: data.hourly?.cape?.[hour] ?? null
             };
-            applyTheme();
             loadPrecipitation();
-            console.log('Phase 1B: Weather API loaded');
-        }).catch(e => { console.log('Weather API error:', e); weatherData = null; })
+        }).catch(e => {
+            console.log('Weather API error:', e);
+        }),
+
+        typeof fetchAlerts === 'function' ? fetchAlerts() : Promise.resolve()
     ];
 
-    // Phase 1A+1Bを待機（軽量シート + 天気API）
     await Promise.all(phase1Promises);
 
-    // =====================================================
-    // センサー異常データ（気温0.0℃かつ湿度0.0%）のクレンジング＆補完
-    // =====================================================
-    let isCurrentTempBug = (summaryData.currentTemp === 0.0 && summaryData.currentHumidity === 0.0);
-
+    // センサー異常値 (0.0°C / 0.0%) クレンジング＆補完
+    const isCurrentTempBug = (summaryData.currentTemp === 0.0 && summaryData.currentHumidity === 0.0);
     if (isCurrentTempBug) {
         console.warn('⚠ センサー現在値に異常値(0.0℃/0.0%)を検出しました。補正処理を実行します。');
-        
-        // 1. 直近データの最新正常レコードから補完を試みる
         let recovered = false;
         if (recentData && recentData.length > 0) {
-            // recentDataは既にparseRecentCSVでクレンジング済み
             const latestRecord = recentData[recentData.length - 1];
             if (latestRecord && !(latestRecord.temperature === 0.0 && latestRecord.humidity === 0.0)) {
                 summaryData.currentTemp = latestRecord.temperature;
                 summaryData.currentHumidity = latestRecord.humidity;
                 recovered = true;
-                console.log(`✓ 直近データの最新正常値で補正しました: ${summaryData.currentTemp}℃ / ${summaryData.currentHumidity}%`);
             }
         }
-        
-        // 2. 直近データが利用できない場合は localStorage キャッシュから補完
         if (!recovered) {
-            const cachedTemp = localStorage.getItem('lastValidTemp');
-            const cachedHumid = localStorage.getItem('lastValidHumidity');
-            if (cachedTemp !== null && cachedHumid !== null) {
-                summaryData.currentTemp = parseFloat(cachedTemp);
-                summaryData.currentHumidity = parseFloat(cachedHumid);
-                console.log(`✓ localStorage キャッシュ値で補正しました: ${summaryData.currentTemp}℃ / ${summaryData.currentHumidity}%`);
-            }
+            try {
+                const cachedTemp = localStorage.getItem('lastValidTemp');
+                const cachedHumid = localStorage.getItem('lastValidHumidity');
+                if (cachedTemp !== null && cachedHumid !== null) {
+                    summaryData.currentTemp = parseFloat(cachedTemp);
+                    summaryData.currentHumidity = parseFloat(cachedHumid);
+                }
+            } catch (e) {}
         }
-    } else {
-        // 正常値の場合は次回補正用に localStorage キャッシュを更新
-        if (summaryData.currentTemp !== undefined && summaryData.currentHumidity !== undefined) {
-            localStorage.setItem('lastValidTemp', summaryData.currentTemp);
-            localStorage.setItem('lastValidHumidity', summaryData.currentHumidity);
-        }
+    } else if (summaryData.currentTemp !== undefined && summaryData.currentHumidity !== undefined) {
+        try {
+            localStorage.setItem('lastValidTemp', String(summaryData.currentTemp));
+            localStorage.setItem('lastValidHumidity', String(summaryData.currentHumidity));
+        } catch (e) {}
     }
 
-    // 今日の最高・最低気温のバグデータ汚染チェック (0.0℃バグによって最低気温が0.0℃等に歪んでいる場合の補正)
+    // 今日の最高・最低の 0.0℃ 汚染チェック
     if (recentData && recentData.length > 0) {
         const todayStr = new Date().toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
-        const todayRecords = recentData.filter(d => {
-            const dStr = d.date.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
-            return dStr === todayStr;
-        });
-
+        const todayRecords = recentData.filter(d =>
+            d.date.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' }) === todayStr
+        );
         if (todayRecords.length > 0) {
             const temps = todayRecords.map(r => r.temperature);
             const calculatedHigh = Math.max(...temps);
             const calculatedLow = Math.min(...temps);
-
-            // 最高または最低気温が 0.0℃ のバグ値で汚染され、かつ本日の実測データ（正常値）に 0.0℃ 以外のデータが存在する場合に上書き補正
-            if (summaryData.todayHigh === 0.0 && calculatedHigh !== 0.0) {
-                summaryData.todayHigh = calculatedHigh;
-                console.log(`✓ 今日の最高気温を実測値で補正しました: ${summaryData.todayHigh}℃`);
-            }
-            if (summaryData.todayLow === 0.0 && calculatedLow !== 0.0) {
-                summaryData.todayLow = calculatedLow;
-                console.log(`✓ 今日の最低気温を実測値で補正しました: ${summaryData.todayLow}℃`);
-            }
+            if (summaryData.todayHigh === 0.0 && calculatedHigh !== 0.0) summaryData.todayHigh = calculatedHigh;
+            if (summaryData.todayLow === 0.0 && calculatedLow !== 0.0) summaryData.todayLow = calculatedLow;
         }
     }
 
-    // 補正後の値で UI を再更新（異常値から復帰した場合はAIコメントも再評価）
     if (typeof applyJmaForecastToWeatherData === 'function') {
         applyJmaForecastToWeatherData();
     }
@@ -171,76 +195,102 @@ async function fetchAll() {
         loadAIComment();
     }
 
-    // 更新時刻を表示
-    document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
-    document.querySelectorAll('.chart-skeleton').forEach(el => el.classList.add('hidden'));
+    const lastUpdateEl = document.getElementById('lastUpdate');
+    if (lastUpdateEl) {
+        lastUpdateEl.textContent = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+    }
+    if (recentData.length > 0) {
+        setChartSkeletonVisible(['chartSkeleton1'], false);
+    }
 
-    // Phase 2: 既存シートのデータをバックグラウンドで読み込み（年間データ・週間グラフ）
-    setTimeout(async () => {
-        try {
-            // 既存シートからSummary（年間最高/最低・データ件数）
-            fetch(ARCHIVE_SUMMARY_URL).then(r => r.text()).then(csv => {
-                const archiveData = parseSummaryCSV(csv);
-                summaryData.yearHigh = archiveData.yearHigh;
-                summaryData.yearLow = archiveData.yearLow;
-                summaryData.dataCount = archiveData.dataCount;
-                // Phase 2では年間データのみ更新（天気カードは再上書きしない）
-                if (summaryData.yearHigh != null) {
-                    const yearHighEl = document.getElementById('yearHigh');
-                    if (yearHighEl) yearHighEl.textContent = summaryData.yearHigh.toFixed(1);
-                }
-                if (summaryData.yearLow != null) {
-                    const yearLowEl = document.getElementById('yearLow');
-                    if (yearLowEl) yearLowEl.textContent = summaryData.yearLow.toFixed(1);
-                }
-                if (summaryData.dataCount) {
-                    const dataCountEl = document.getElementById('dataCount');
-                    if (dataCountEl) dataCountEl.textContent = summaryData.dataCount.toLocaleString() + ' 件';
-                }
-                console.log('Phase 2: Archive Summary loaded');
-            }).catch(e => console.log('Archive Summary error:', e));
-
-            // 既存シートからDaily/Weekly（15分キャッシュを活用して毎分の重複大容量通信を抑制）
-            const fetchCachedText = async (type, url, allowNull = false) => {
-                if (typeof getFromCache === 'function') {
-                    const cached = getFromCache(type);
-                    if (cached) return cached;
-                }
-                try {
-                    const text = await fetch(url).then(r => r.text());
-                    if (text && typeof setToCache === 'function') setToCache(type, text);
-                    return text;
-                } catch (err) {
-                    if (allowNull) return null;
-                    throw err;
-                }
-            };
-
-            const [dailyCsv, weeklyCsv] = await Promise.all([
-                fetchCachedText('dailyArchive', DAILY_URL, false),
-                fetchCachedText('weeklyArchive', WEEKLY_URL, true)
-            ]);
-
-            dailyData = parseDailyCSV(dailyCsv);
-            if (weeklyCsv) {
-                const newWeeklyData = parseRecentCSV(weeklyCsv);
-                const existingTimestamps = new Set(recentData.map(d => d.date.getTime()));
-                const uniqueWeekly = newWeeklyData.filter(d => !existingTimestamps.has(d.date.getTime()));
-                weeklyData = [...uniqueWeekly, ...recentData].sort((a, b) => a.date - b.date);
-            } else {
-                weeklyData = recentData;
-            }
-
-            updateCharts();
-            updateDataAnalysis();
-            console.log('Phase 2: Weekly data loaded', weeklyData.length, 'records');
-        } catch (e) {
-            console.log('Phase 2 background load error:', e);
-            weeklyData = recentData;
-        }
-    }, 100); // Phase 2をすぐ開始（100msディレイ）
+    // Phase 2: アーカイブシートをバックグラウンド取得（Phase 2完了時のみ週間・長期スケルトン解除）
+    _loadArchivePhase2();
 }
 
+async function _loadArchivePhase2() {
+    try {
+        fetch(ARCHIVE_SUMMARY_URL).then(r => {
+            if (!r.ok) throw new Error(`Archive Summary HTTP ${r.status}`);
+            return r.text();
+        }).then(csv => {
+            const archiveData = parseSummaryCSV(csv);
+            summaryData.yearHigh = archiveData.yearHigh;
+            summaryData.yearLow = archiveData.yearLow;
+            summaryData.dataCount = archiveData.dataCount;
+            if (summaryData.yearHigh != null && Number.isFinite(summaryData.yearHigh)) {
+                const el = document.getElementById('yearHigh');
+                if (el) el.textContent = summaryData.yearHigh.toFixed(1);
+            }
+            if (summaryData.yearLow != null && Number.isFinite(summaryData.yearLow)) {
+                const el = document.getElementById('yearLow');
+                if (el) el.textContent = summaryData.yearLow.toFixed(1);
+            }
+            if (summaryData.dataCount) {
+                const el = document.getElementById('dataCount');
+                if (el) el.textContent = summaryData.dataCount.toLocaleString() + ' 件';
+            }
+        }).catch(e => console.log('Archive Summary error:', e));
+
+        const fetchCachedText = async (type, url, allowNull = false) => {
+            if (typeof getFromCache === 'function') {
+                const cached = getFromCache(type);
+                if (cached) return cached;
+            }
+            try {
+                const resp = await fetch(url);
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                const text = await resp.text();
+                if (text && typeof setToCache === 'function') setToCache(type, text);
+                return text;
+            } catch (err) {
+                if (allowNull) return null;
+                throw err;
+            }
+        };
+
+        const [dailyCsv, weeklyCsv] = await Promise.all([
+            fetchCachedText('dailyArchive', DAILY_URL, false),
+            fetchCachedText('weeklyArchive', WEEKLY_URL, true)
+        ]);
+
+        dailyData = parseDailyCSV(dailyCsv);
+
+        // 時間境界カットオフ結合：recentData 最古時刻より前のアーカイブのみ結合し、
+        // 同一時間帯に2シートの値が交互混入するノコギリ波崩壊を完全に防止する
+        if (weeklyCsv) {
+            const newWeeklyData = parseRecentCSV(weeklyCsv);
+            const oldestRecentMs = recentData.length > 0 ? recentData[0].date.getTime() : Infinity;
+            const olderWeekly = newWeeklyData.filter(d => d.date.getTime() < oldestRecentMs - 30 * 1000);
+            weeklyData = [...olderWeekly, ...recentData];
+        } else {
+            weeklyData = [...recentData];
+        }
+
+        if (weeklyData.length > 0) setChartSkeletonVisible(['chartSkeleton2'], false);
+        if (dailyData.length > 0) setChartSkeletonVisible(['chartSkeleton3', 'chartSkeleton4'], false);
+
+        if (typeof markChartsDirty === 'function') {
+            markChartsDirty(['chartWeek', 'chartMonthly', 'chartYearly']);
+        }
+        if (typeof renderVisibleCharts === 'function') {
+            renderVisibleCharts();
+        } else {
+            updateCharts();
+        }
+        updateDataAnalysis();
+    } catch (e) {
+        console.log('Phase 2 background load error:', e);
+        weeklyData = [...recentData];
+        if (weeklyData.length > 0) {
+            setChartSkeletonVisible(['chartSkeleton2'], false);
+        }
+        if (!dailyData.length) {
+            setChartSkeletonVisible(['chartSkeleton3', 'chartSkeleton4'], true, '長期アーカイブを取得できませんでした');
+        }
+    }
+}
+
+// Contract: must remain a top-level function declaration (extracted by test_critical_weather.js)
 function truncateJapaneseText(text, maxLength = 150, minLength = 100) {
     const chars = Array.from(String(text || ''));
     if (chars.length <= maxLength) return { text: chars.join(''), truncated: false };
@@ -277,11 +327,13 @@ function showAIAdvisorStatus(message, statusText = '更新待ち') {
     textEl.dataset.rawText = '';
     textEl.dataset.truncated = 'false';
     timeEl.textContent = statusText;
-    if (expandBtn) expandBtn.style.display = 'none';
+    if (expandBtn) {
+        expandBtn.hidden = true;
+        expandBtn.style.display = 'none';
+    }
     section.classList.add('show', 'is-waiting');
 }
 
-// Load AI advisor comment from ai_comment.json
 async function loadAIComment() {
     try {
         const resp = await fetch('./ai_comment.json?' + Date.now());
@@ -291,9 +343,13 @@ async function loadAIComment() {
         }
         const data = await resp.json();
 
+        // エラー生成物（analysis_status: 'error' または警告プレフィックス）を画面に出さない
+        if (data.analysis_status === 'error' || String(data.advice || '').trim().startsWith('⚠️ 分析エラー')) {
+            showAIAdvisorStatus('AIコメントの生成を一時見合わせています。次の生成を待っています。');
+            return;
+        }
+
         if (data.advice) {
-            // 古い観測値で生成された助言を現在値と並べると危険なため表示しない。
-            // 取得構造は変えず、既存JSONの generated_at / data_summary を安全確認に使う。
             const generatedAt = data.generated_at ? new Date(data.generated_at).getTime() : NaN;
             const ageMs = Date.now() - generatedAt;
             const aiTemp = optionalFiniteNumber(data.data_summary?.outdoor_temp);
@@ -309,45 +365,45 @@ async function loadAIComment() {
                 return;
             }
 
-            // Convert simple markdown to HTML
             const html = simpleMarkdownToHtml(data.advice);
             const textEl = document.getElementById('aiAdvisorText');
             const expandBtn = document.getElementById('aiAdvisorExpand');
+            const wasExpanded = textEl.dataset.truncated === 'false' && Boolean(textEl.dataset.fullText);
 
-            // Store full text for later
             textEl.dataset.fullText = html;
             textEl.dataset.rawText = data.advice;
 
-            // Check if user has already expanded - preserve that state
-            const wasExpanded = textEl.dataset.truncated === 'false' && textEl.dataset.fullText;
-
-            // Truncate if longer than 150 chars
             const plainText = data.advice;
             const TRUNCATE_LENGTH = 150;
 
             if (plainText.length > TRUNCATE_LENGTH) {
                 if (wasExpanded) {
-                    // User had expanded - keep it expanded with new content
                     textEl.innerHTML = html;
                     textEl.dataset.truncated = 'false';
-                    expandBtn.textContent = '閉じる';
-                    expandBtn.style.display = 'inline-block';
+                    if (expandBtn) {
+                        expandBtn.textContent = '閉じる';
+                        expandBtn.hidden = false;
+                        expandBtn.style.display = 'inline-flex';
+                    }
                 } else {
-                    const truncatedPlain = truncateJapaneseText(
-                        plainText, TRUNCATE_LENGTH
-                    ).text;
-                    const truncatedHtml = simpleMarkdownToHtml(truncatedPlain) + '…';
-                    textEl.innerHTML = truncatedHtml;
+                    const truncatedPlain = truncateJapaneseText(plainText, TRUNCATE_LENGTH).text;
+                    textEl.innerHTML = simpleMarkdownToHtml(truncatedPlain) + '…';
                     textEl.dataset.truncated = 'true';
-                    expandBtn.style.display = 'inline-block';
+                    if (expandBtn) {
+                        expandBtn.textContent = '続きを表示';
+                        expandBtn.hidden = false;
+                        expandBtn.style.display = 'inline-flex';
+                    }
                 }
             } else {
                 textEl.innerHTML = html;
                 textEl.dataset.truncated = 'false';
-                expandBtn.style.display = 'none';
+                if (expandBtn) {
+                    expandBtn.hidden = true;
+                    expandBtn.style.display = 'none';
+                }
             }
 
-            // 生成時刻・モデル・データ取得状態
             const statusParts = [];
             if (data.generated_at) {
                 const genTime = new Date(data.generated_at);
@@ -360,10 +416,9 @@ async function loadAIComment() {
                 if (data.model) advisorSection.dataset.model = data.model;
             }
             const sourceErrors = Object.values(data.source_status || {}).filter(Boolean);
-            if (sourceErrors.length > 0) statusParts.push('⚠ 一部データ取得失敗');
+            if (sourceErrors.length > 0) statusParts.push('一部データ未取得');
             document.getElementById('aiAdvisorTime').textContent = statusParts.join(' · ');
 
-            // Show section
             document.getElementById('aiAdvisorSection').classList.add('show');
         }
     } catch (e) {
@@ -372,30 +427,24 @@ async function loadAIComment() {
     }
 }
 
-// Toggle AI advisor expand/collapse
 function toggleAiAdvisor() {
     const textEl = document.getElementById('aiAdvisorText');
     const expandBtn = document.getElementById('aiAdvisorExpand');
+    if (!textEl || !expandBtn) return;
 
     if (textEl.dataset.truncated === 'true') {
         textEl.innerHTML = textEl.dataset.fullText;
         textEl.dataset.truncated = 'false';
         expandBtn.textContent = '閉じる';
     } else {
-        // Re-truncate
         const plainText = textEl.dataset.rawText || textEl.textContent;
-        const TRUNCATE_LENGTH = 150;
-        const truncatedPlain = truncateJapaneseText(
-            plainText, TRUNCATE_LENGTH
-        ).text;
-        const truncatedHtml = simpleMarkdownToHtml(truncatedPlain) + '…';
-        textEl.innerHTML = truncatedHtml;
+        const truncatedPlain = truncateJapaneseText(plainText, 150).text;
+        textEl.innerHTML = simpleMarkdownToHtml(truncatedPlain) + '…';
         textEl.dataset.truncated = 'true';
         expandBtn.textContent = '続きを表示';
     }
 }
 
-// Update sunrise/sunset times, daylight progress bar, and pressure from weatherData (or fallback fetch)
 function updateSunAndPressureUI(sunriseIso, sunsetIso, pressureVal) {
     const formatTime = (d) => d.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
     const sunriseEl = document.getElementById('sunriseTime');
@@ -416,7 +465,7 @@ function updateSunAndPressureUI(sunriseIso, sunsetIso, pressureVal) {
                 const ratio = endMs > startMs
                     ? Math.max(0, Math.min(1, (nowMs - startMs) / (endMs - startMs)))
                     : 0;
-                progressEl.style.width = `${(ratio * 100).toFixed(1)}%`;
+                progressEl.style.inlineSize = `${(ratio * 100).toFixed(1)}%`;
                 progressEl.classList.toggle('is-night', nowMs < startMs || nowMs > endMs);
             }
         }
@@ -439,7 +488,7 @@ async function loadSunTimes() {
         }
         const lat = typeof LOCATION_LAT !== 'undefined' ? LOCATION_LAT : 35.7727;
         const lon = typeof LOCATION_LON !== 'undefined' ? LOCATION_LON : 139.8680;
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=sunrise,sunset&current=surface_pressure&timezone=Asia/Tokyo&forecast_days=1`;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=sunrise,sunset&current=surface_pressure&timezone=Asia%2FTokyo&forecast_days=1`;
         const resp = await fetch(url);
         if (!resp.ok) return;
 

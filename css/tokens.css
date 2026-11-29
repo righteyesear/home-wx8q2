@@ -1,0 +1,350 @@
+/* ============================================================================
+   tokens.css - Unified Design System Tokens & Cascade Layer Order
+   Shared across Dashboard (index.html) and Analysis Report (report.html)
+   ============================================================================ */
+
+@layer reset, tokens, base, layout, components, states;
+
+@layer tokens {
+    :root {
+        color-scheme: light dark;
+
+        /* Typography */
+        --font-sans: "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+        --text-heading: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+        --text-body: 0.9375rem;
+        --text-sm: 0.8125rem;
+
+        /* Radii & Spacing */
+        --ui-radius-xl: 24px;
+        --ui-radius-lg: 20px;
+        --ui-radius-md: 14px;
+        --ui-radius-sm: 10px;
+        --ui-radius-pill: 999px;
+
+        /* Motion */
+        --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        --dur-fast: 150ms;
+        --dur-base: 220ms;
+
+        /* Safe area insets */
+        --safe-top: env(safe-area-inset-top, 0px);
+        --safe-right: env(safe-area-inset-right, 0px);
+        --safe-bottom: env(safe-area-inset-bottom, 0px);
+        --safe-left: env(safe-area-inset-left, 0px);
+
+        /* Base palette tokens (Light + Dark pairs) */
+        --bg-light: #f1f5f9;
+        --bg-dark: #080f1a;
+        --bg-elevated-light: #ffffff;
+        --bg-elevated-dark: #0f1826;
+        --surface-light: #ffffff;
+        --surface-dark: #111c2d;
+        --surface-2-light: #f8fafc;
+        --surface-2-dark: #162338;
+        --surface-inset-light: #eef2f7;
+        --surface-inset-dark: #0b1320;
+        --surface-soft-light: #e2e8f0;
+        --surface-soft-dark: #1a2942;
+
+        --border-light: rgba(15, 23, 42, 0.10);
+        --border-dark: rgba(148, 163, 184, 0.16);
+        --border-strong-light: rgba(15, 23, 42, 0.20);
+        --border-strong-dark: rgba(148, 163, 184, 0.30);
+
+        /* High-contrast typography tokens (WCAG AA >= 4.5:1) */
+        --text-light: #0f172a;
+        --text-dark: #f1f5f9;
+        --text-subtle-light: #334155;
+        --text-subtle-dark: #cbd5e1;
+        --text-muted-light: #52627a;
+        --text-muted-dark: #93a4ba;
+
+        /* Accent & Semantic Weather Tokens */
+        --accent-light: #1d4ed8;
+        --accent-dark: #60a5fa;
+        --accent-soft-light: rgba(29, 78, 216, 0.10);
+        --accent-soft-dark: rgba(96, 165, 250, 0.15);
+        --accent-border-light: rgba(29, 78, 216, 0.30);
+        --accent-border-dark: rgba(96, 165, 250, 0.38);
+
+        --warm-light: #c2410c;
+        --warm-dark: #fb923c;
+        --warm-soft-light: rgba(194, 65, 12, 0.10);
+        --warm-soft-dark: rgba(251, 146, 60, 0.16);
+
+        --cool-light: #0369a1;
+        --cool-dark: #38bdf8;
+        --cool-soft-light: rgba(3, 105, 161, 0.10);
+        --cool-soft-dark: rgba(56, 189, 248, 0.16);
+
+        --success-light: #15803d;
+        --success-dark: #4ade80;
+        --success-soft-light: rgba(21, 128, 61, 0.10);
+        --success-soft-dark: rgba(74, 222, 128, 0.15);
+
+        --warning-light: #b45309;
+        --warning-dark: #fbbf24;
+        --warning-soft-light: rgba(180, 83, 9, 0.12);
+        --warning-soft-dark: rgba(251, 191, 36, 0.16);
+
+        --danger-light: #b91c1c;
+        --danger-dark: #f87171;
+        --danger-soft-light: rgba(185, 28, 28, 0.10);
+        --danger-soft-dark: rgba(248, 113, 113, 0.16);
+
+        --extreme-light: #7e22ce;
+        --extreme-dark: #c084fc;
+        --extreme-soft-light: rgba(126, 34, 206, 0.11);
+        --extreme-soft-dark: rgba(192, 132, 252, 0.18);
+
+        /* Default: Dark-first baseline for this monitoring station */
+        --ui-bg: var(--bg-dark);
+        --ui-bg-elevated: var(--bg-elevated-dark);
+        --ui-surface: var(--surface-dark);
+        --ui-surface-2: var(--surface-2-dark);
+        --ui-surface-inset: var(--surface-inset-dark);
+        --ui-surface-soft: var(--surface-soft-dark);
+        --ui-border: var(--border-dark);
+        --ui-border-strong: var(--border-strong-dark);
+        --ui-text: var(--text-dark);
+        --ui-text-subtle: var(--text-subtle-dark);
+        --ui-text-muted: var(--text-muted-dark);
+        --ui-accent: var(--accent-dark);
+        --ui-accent-soft: var(--accent-soft-dark);
+        --ui-accent-border: var(--accent-border-dark);
+        --ui-warm: var(--warm-dark);
+        --ui-warm-soft: var(--warm-soft-dark);
+        --ui-cool: var(--cool-dark);
+        --ui-cool-soft: var(--cool-soft-dark);
+        --ui-blue: var(--accent-dark);
+        --ui-success: var(--success-dark);
+        --ui-success-soft: var(--success-soft-dark);
+        --ui-warning: var(--warning-dark);
+        --ui-warning-soft: var(--warning-soft-dark);
+        --ui-danger: var(--danger-dark);
+        --ui-danger-soft: var(--danger-soft-dark);
+        --ui-extreme: var(--extreme-dark);
+        --ui-extreme-soft: var(--extreme-soft-dark);
+        --ui-focus-ring: #93c5fd;
+        --ui-shadow: 0 12px 32px rgba(2, 6, 23, 0.42);
+        --ui-shadow-soft: 0 4px 14px rgba(2, 6, 23, 0.26);
+        --ui-hero-glow-l: 54%;
+        --ui-hero-glow-alpha: 0.14;
+        --temp-hue: 205;
+
+        /* Chart & SVG tokens */
+        --chart-text: #9fb0c7;
+        --chart-grid: rgba(148, 163, 184, 0.12);
+        --chart-tooltip-bg: rgba(8, 15, 26, 0.96);
+        --chart-tooltip-title: #f1f5f9;
+        --chart-tooltip-body: #cbd5e1;
+        --chart-tooltip-border: rgba(148, 163, 184, 0.24);
+        --chart-temp: #fb923c;
+        --chart-prev: #94a3b8;
+        --chart-humidity-fill: rgba(56, 189, 248, 0.14);
+        --chart-humidity-tick: #38bdf8;
+        --chart-dot-stroke: #0f1826;
+        --moon-stroke-ring: #0f1826;
+        --moon-label-bg: rgba(11, 19, 32, 0.92);
+        --moon-label-border: rgba(251, 191, 36, 0.38);
+        --moon-label-text: #fde68a;
+        --moon-below-text: #cbd5e1;
+        --moon-horizon: rgba(148, 163, 184, 0.30);
+
+        /* Scrollbars */
+        --ui-scrollbar-thumb: rgba(148, 163, 184, 0.35);
+        --ui-scrollbar-track: transparent;
+        scrollbar-color: var(--ui-scrollbar-thumb) var(--ui-scrollbar-track);
+        accent-color: var(--ui-accent);
+    }
+
+    html.light-mode,
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+        --ui-bg: var(--bg-light);
+        --ui-bg-elevated: var(--bg-elevated-light);
+        --ui-surface: var(--surface-light);
+        --ui-surface-2: var(--surface-2-light);
+        --ui-surface-inset: var(--surface-inset-light);
+        --ui-surface-soft: var(--surface-soft-light);
+        --ui-border: var(--border-light);
+        --ui-border-strong: var(--border-strong-light);
+        --ui-text: var(--text-light);
+        --ui-text-subtle: var(--text-subtle-light);
+        --ui-text-muted: var(--text-muted-light);
+        --ui-accent: var(--accent-light);
+        --ui-accent-soft: var(--accent-soft-light);
+        --ui-accent-border: var(--accent-border-light);
+        --ui-warm: var(--warm-light);
+        --ui-warm-soft: var(--warm-soft-light);
+        --ui-cool: var(--cool-light);
+        --ui-cool-soft: var(--cool-soft-light);
+        --ui-blue: var(--accent-light);
+        --ui-success: var(--success-light);
+        --ui-success-soft: var(--success-soft-light);
+        --ui-warning: var(--warning-light);
+        --ui-warning-soft: var(--warning-soft-light);
+        --ui-danger: var(--danger-light);
+        --ui-danger-soft: var(--danger-soft-light);
+        --ui-extreme: var(--extreme-light);
+        --ui-extreme-soft: var(--extreme-soft-light);
+        --ui-focus-ring: #1d4ed8;
+        --ui-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+        --ui-shadow-soft: 0 2px 10px rgba(15, 23, 42, 0.05);
+        --ui-hero-glow-l: 52%;
+        --ui-hero-glow-alpha: 0.11;
+
+        --chart-text: #475569;
+        --chart-grid: rgba(15, 23, 42, 0.10);
+        --chart-tooltip-bg: rgba(255, 255, 255, 0.98);
+        --chart-tooltip-title: #0f172a;
+        --chart-tooltip-body: #334155;
+        --chart-tooltip-border: rgba(15, 23, 42, 0.15);
+        --chart-temp: #c2410c;
+        --chart-prev: #64748b;
+        --chart-humidity-fill: rgba(3, 105, 161, 0.12);
+        --chart-humidity-tick: #0369a1;
+        --chart-dot-stroke: #ffffff;
+        --moon-stroke-ring: #ffffff;
+        --moon-label-bg: rgba(255, 255, 255, 0.96);
+        --moon-label-border: rgba(180, 83, 9, 0.35);
+        --moon-label-text: #92400e;
+        --moon-below-text: #475569;
+        --moon-horizon: rgba(15, 23, 42, 0.22);
+
+        --ui-scrollbar-thumb: rgba(71, 85, 105, 0.38);
+    }
+
+    html:not(.light-mode):has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+    }
+
+    @supports (color: light-dark(white, black)) {
+        :root {
+            --ui-bg: light-dark(var(--bg-light), var(--bg-dark));
+            --ui-bg-elevated: light-dark(var(--bg-elevated-light), var(--bg-elevated-dark));
+            --ui-surface: light-dark(var(--surface-light), var(--surface-dark));
+            --ui-surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
+            --ui-surface-inset: light-dark(var(--surface-inset-light), var(--surface-inset-dark));
+            --ui-surface-soft: light-dark(var(--surface-soft-light), var(--surface-soft-dark));
+            --ui-border: light-dark(var(--border-light), var(--border-dark));
+            --ui-border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+            --ui-text: light-dark(var(--text-light), var(--text-dark));
+            --ui-text-subtle: light-dark(var(--text-subtle-light), var(--text-subtle-dark));
+            --ui-text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+            --ui-accent: light-dark(var(--accent-light), var(--accent-dark));
+            --ui-warm: light-dark(var(--warm-light), var(--warm-dark));
+            --ui-cool: light-dark(var(--cool-light), var(--cool-dark));
+            --ui-blue: light-dark(var(--accent-light), var(--accent-dark));
+            --ui-success: light-dark(var(--success-light), var(--success-dark));
+            --ui-warning: light-dark(var(--warning-light), var(--warning-dark));
+            --ui-danger: light-dark(var(--danger-light), var(--danger-dark));
+            --ui-extreme: light-dark(var(--extreme-light), var(--extreme-dark));
+        }
+    }
+
+    html.font-large {
+        font-size: 112.5%;
+    }
+}
+
+@layer reset {
+    *, *::before, *::after {
+        box-sizing: border-box;
+    }
+
+    html {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+        scrollbar-gutter: stable;
+    }
+
+    body {
+        margin: 0;
+        min-block-size: 100dvh;
+        font-family: var(--font-sans);
+        font-size: var(--text-body);
+        line-height: 1.6;
+        color: var(--ui-text);
+        background-color: var(--ui-bg);
+        font-size-adjust: from-font;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+    }
+
+    h1, h2, h3, p {
+        margin: 0;
+    }
+
+    button, input, select {
+        font: inherit;
+        color: inherit;
+    }
+
+    button {
+        cursor: pointer;
+    }
+
+    canvas, svg, img {
+        display: block;
+    }
+
+    svg.icon {
+        display: inline-block;
+        inline-size: 1.05em;
+        block-size: 1.05em;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex-shrink: 0;
+    }
+}
+
+@layer states {
+    [hidden] {
+        display: none !important;
+    }
+
+    .no-transition,
+    .no-transition * {
+        transition: none !important;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+        position: fixed;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .skip-link {
+        position: fixed;
+        inset-block-start: calc(var(--safe-top) + 10px);
+        inset-inline-start: 12px;
+        z-index: 100;
+        padding: 10px 16px;
+        border-radius: var(--ui-radius-pill);
+        background: var(--ui-accent);
+        color: #ffffff;
+        font-size: var(--text-sm);
+        font-weight: 700;
+        text-decoration: none;
+        transform: translateY(-220%);
+        transition: transform var(--dur-fast) var(--ease-out);
+    }
+
+    .skip-link:focus-visible {
+        transform: translateY(0);
+    }
+
+    :where(a, button, [tabindex]:not([tabindex="-1"])):focus-visible {
+        outline: 3px solid var(--ui-focus-ring);
+        outline-offset: 2px;
+    }
+}

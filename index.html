@@ -4,807 +4,704 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>🌡️ 外気温モニター</title>
-    <meta name="description" content="リアルタイム外気温ダッシュボード">
-    <meta name="robots" content="noindex, nofollow">
     <meta name="color-scheme" content="light dark">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta name="theme-color" content="#08111f">
+    <meta name="description" content="東京都葛飾区東金町のリアルタイム外気温・湿度・体感温度・気象警報ダッシュボード">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#080f1a">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="外気温モニター">
     <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon"
-        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌡️</text></svg>">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+    <title>外気温モニター</title>
 
-    <!-- ====================================================================
-         外部ライブラリ (CDN)
-         ====================================================================
-         
-         変更時の影響:
-         - Chart.js: グラフ描画全般に影響
-         - chartjs-adapter-date-fns: グラフの日付軸処理
-         - chartjs-plugin-zoom: グラフのズーム/パン機能
-         - hammerjs: タッチジェスチャー（モバイル）
-         ==================================================================== -->
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js" referrerpolicy="no-referrer"></script>
-    <script
-        src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"
+    <script>
+        (function () {
+            try {
+                const savedTheme = localStorage.getItem('theme');
+                const isLight = savedTheme === 'light';
+                if (isLight) document.documentElement.classList.add('light-mode');
+                if (localStorage.getItem('fontSize') === 'large') document.documentElement.classList.add('font-large');
+                const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+                if (schemeMeta) schemeMeta.setAttribute('content', isLight ? 'light' : 'dark');
+                const themeMeta = document.querySelector('meta[name="theme-color"]');
+                if (themeMeta) themeMeta.setAttribute('content', isLight ? '#f1f5f9' : '#080f1a');
+            } catch (e) {}
+            document.documentElement.classList.add('no-transition');
+            window.addEventListener('DOMContentLoaded', function () {
+                requestAnimationFrame(function () {
+                    document.documentElement.classList.remove('no-transition');
+                });
+            }, { once: true });
+        })();
+    </script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Unified Design System (Zero legacy css/main.css) -->
+    <link rel="stylesheet" href="css/tokens.css?v=20261129a">
+    <link rel="stylesheet" href="css/redesign.css?v=20261129a">
+
+    <!-- Chart.js & Date Adapter (Deferred, SRI-verified; unused zoom/hammerjs removed) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js" referrerpolicy="no-referrer"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"
         integrity="sha384-cVMg8E3QFwTvGCDuK+ET4PD341jF3W8nO1auiXfuZNQkzbUUiBGLsIQUE+b1mxws"
         crossorigin="anonymous"
         referrerpolicy="no-referrer"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.2.0/dist/chartjs-plugin-zoom.min.js"
-        integrity="sha384-dwwI6ICEN/0ZQlS5owhUa/6ZzvwUPmjH45bFVCAcjgjTulbHJvlE+TGU3g1k0N3R"
-        crossorigin="anonymous"
-        referrerpolicy="no-referrer"></script>
-    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"
-        integrity="sha384-Cs3dgUx6+jDxxuqHvVH8Onpyj2LF1gKZurLDlhqzuJmUqVYMJ0THTWpxK5Z086Zm"
-        crossorigin="anonymous"
-        referrerpolicy="no-referrer"></script>
 
-    <!-- ====================================================================
-         CSS ファイル
-         ====================================================================
-         
-         [main.css] 全スタイル定義（約2800行）
-         
-         内容:
-         - CSS変数（ダーク/ライトモード色定義）
-         - 基本レイアウト（body, container, header）
-         - カード・ボタン等のコンポーネント
-         - 天気UI（ヒーローセクション、降水量等）
-         - グラフスタイル
-         - アニメーション
-         - レスポンシブ対応
-         
-         修正時:
-         - テーマカラーや配色 → :root, html.light-mode セクション
-         - レイアウト全般 → body, .container セクション
-         - カードデザイン → .weather-hero, .stat-card 等
-         - グラフ表示 → .chart-card, .chart-container セクション
-         - モバイル対応 → @media クエリセクション
-         ==================================================================== -->
-    <link rel="stylesheet" href="css/main.css">
-    <link rel="stylesheet" href="css/redesign.css?v=20260815a">
-    <!-- ちらつき防止: JSより先にテーマを適用 + 初回のtransitionを無効化 -->
     <script>
-        (function () {
-            var saved = null;
-            try {
-                saved = localStorage.getItem('theme');
-            } catch (e) {}
-            var isLight = saved === 'light';
-            var scheme = isLight ? 'light' : 'dark';
-            // ライトモードならクラスを追加
-            if (isLight) {
-                document.documentElement.classList.add('light-mode');
-            }
-            var colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
-            if (colorSchemeMeta) {
-                colorSchemeMeta.setAttribute('content', scheme);
-            }
-            var themeColorMeta = document.querySelector('meta[name="theme-color"]');
-            if (themeColorMeta) {
-                themeColorMeta.setAttribute('content', isLight ? '#edf1f5' : '#08111f');
-            }
-            // 初期読み込み時はtransitionを無効化してちらつきを防ぐ
-            document.documentElement.classList.add('no-transition');
-            // ページ表示後にtransitionを有効化
+        if ('serviceWorker' in navigator) {
             window.addEventListener('load', function () {
-                setTimeout(function () {
-                    document.documentElement.classList.remove('no-transition');
-                }, 100);
-            });
-        })();
+                navigator.serviceWorker.register('./sw.js')
+                    .then(function () {
+                        if (typeof initNotificationState === 'function') initNotificationState();
+                    })
+                    .catch(function (err) { console.log('[SW] Registration failed:', err); });
+            }, { once: true });
+        }
     </script>
 </head>
 
 <body>
-    <!-- 背景エフェクト（温度に応じた色変化） -->
-    <div class="background-effects" aria-hidden="true">
-        <div class="bg-orb bg-orb-1"></div>
-        <div class="bg-orb bg-orb-2"></div>
+    <a href="#mainContent" class="skip-link">メインコンテンツへ移動</a>
+
+    <!-- Floating Pull-to-Refresh Pill (Zero layout shift) -->
+    <div id="pullRefreshIndicator" class="pull-refresh-indicator" role="status" aria-live="polite">
+        <div class="pull-refresh-content">
+            <div class="pull-refresh-spinner" aria-hidden="true"></div>
+            <span class="pull-refresh-arrow" id="pullRefreshArrow" aria-hidden="true">↓</span>
+            <span class="pull-refresh-text" id="pullRefreshText">引っ張って更新</span>
+        </div>
     </div>
 
-    <!-- グリッドパターン背景 -->
-    <div class="grid-pattern" aria-hidden="true"></div>
+    <!-- Non-blocking Toast -->
+    <div id="appToast" class="app-toast" role="status" aria-live="polite"></div>
 
-    <div class="container">
-        <a href="#mainContent" class="skip-link">メインコンテンツへ移動</a>
-        <header>
-            <div class="logo">
-                <span class="logo-icon" aria-hidden="true">
-                    <!-- Thermometer icon (Lucide) -->
+    <!-- Settings Popover (Native top-layer with fallback) -->
+    <div id="settingsPanel" class="settings-popover" popover="auto" aria-label="表示と通知の設定">
+        <div class="settings-header">
+            <span class="settings-title">表示・通知設定</span>
+            <button type="button" class="settings-close" id="settingsClose" aria-label="設定を閉じる">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="settings-list">
+            <button id="fontSizeToggle" type="button" class="settings-row-btn" aria-pressed="false" aria-label="文字サイズを切り替える">
+                <span class="settings-row-lead">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 20 10 4l6 16" />
+                        <path d="M6.5 14h7" />
+                        <path d="M17 14h4" />
+                        <path d="M19 12v4" />
+                    </svg>
+                    <span>文字サイズ</span>
+                </span>
+                <span id="fontSizeText" class="settings-row-state">標準</span>
+            </button>
+
+            <button id="modeToggle" type="button" class="settings-row-btn" onclick="toggleViewMode()" aria-pressed="false" aria-label="表示モードを切り替える">
+                <span class="settings-row-lead">
+                    <span id="modeIcon" aria-hidden="true">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <rect width="7" height="7" x="3" y="3" rx="1" />
+                            <rect width="7" height="7" x="14" y="3" rx="1" />
+                            <rect width="7" height="7" x="14" y="14" rx="1" />
+                            <rect width="7" height="7" x="3" y="14" rx="1" />
+                        </svg>
+                    </span>
+                    <span>表示密度</span>
+                </span>
+                <span id="modeText" class="settings-row-state">通常モード</span>
+            </button>
+
+            <button id="notificationToggle" type="button" class="settings-row-btn" onclick="toggleNotifications()" aria-label="プッシュ通知を切り替える">
+                <span class="settings-row-lead">
+                    <span id="notificationIcon" aria-hidden="true">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5" />
+                            <path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7" />
+                            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                            <path d="m2 2 20 20" />
+                        </svg>
+                    </span>
+                    <span>プッシュ通知</span>
+                </span>
+                <span id="notificationText" class="settings-row-state">通知OFF</span>
+            </button>
+        </div>
+
+        <div class="settings-meta">
+            <div class="settings-meta-item">
+                <span>総観測データ</span>
+                <strong id="dataCount">-- 件</strong>
+            </div>
+            <div class="settings-meta-item">
+                <span>次回自動更新</span>
+                <strong id="nextUpdate">--:--</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-shell container">
+        <header class="app-header">
+            <div class="brand-group">
+                <span class="brand-mark" aria-hidden="true">
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z" />
                     </svg>
                 </span>
-                <div class="brand-copy">
-                    <span class="brand-kicker">KATSUSHIKA · OUTDOOR SENSOR</span>
+                <div class="brand-title-wrap">
                     <h1>外気温モニター</h1>
+                    <span class="live-stamp">
+                        <span class="status-dot" aria-hidden="true"></span>
+                        <span>更新 <strong id="lastUpdate">--:--</strong></span>
+                    </span>
                 </div>
             </div>
-            <div class="status-info">
-                <div class="status-item">
-                    <div class="status-dot" aria-hidden="true"></div>
-                    <span>更新 <strong id="lastUpdate"><span class="skeleton"
-                                style="width:40px;height:14px"></span></strong></span>
-                </div>
-                <div class="status-item">
-                    <!-- BarChart3 icon -->
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M3 3v18h18" />
-                        <path d="M18 17V9" />
-                        <path d="M13 17V5" />
-                        <path d="M8 17v-3" />
-                    </svg>
-                    <span><strong id="dataCount"><span class="skeleton"
-                                style="width:60px;height:14px"></span></strong></span>
-                </div>
-                <div class="status-item">
-                    <!-- Clock icon -->
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <circle cx="12" cy="12" r="10" />
-                        <polyline points="12 6 12 12 16 14" />
-                    </svg>
-                    <span>次回 <strong id="nextUpdate"><span class="skeleton"
-                                style="width:30px;height:14px"></span></strong></span>
-                </div>
-                <a href="report.html" class="header-report-link" title="週次・月次の気象分析レポートを表示">
+
+            <nav class="header-actions" aria-label="主要操作">
+                <a href="report.html" class="header-btn header-btn--primary" title="週次・月次の気象分析レポートを表示">
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                         <polyline points="14 2 14 8 20 8" />
                         <line x1="16" y1="13" x2="8" y2="13" />
                         <line x1="16" y1="17" x2="8" y2="17" />
                     </svg>
-                    <span>レポート</span>
+                    <span class="btn-label-desktop">レポート</span>
                 </a>
-                <button id="themeToggle" class="theme-toggle" type="button" onclick="toggleTheme()">
+                <button id="themeToggle" class="header-btn" type="button" onclick="toggleTheme()" aria-label="ライト・ダークテーマを切り替える">
                     <span id="themeIcon" aria-hidden="true">
-                        <!-- Moon icon (default dark mode) -->
                         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
                         </svg>
                     </span>
-                    <span id="themeText">ダーク</span>
+                    <span id="themeText" class="btn-label-desktop">ダーク</span>
                 </button>
-                <button id="fontSizeToggle" class="font-size-toggle" type="button">
-                    <span class="font-size-icon" aria-hidden="true">Aa</span>
-                    <span id="fontSizeText">文字</span>
+                <button id="settingsToggle" class="header-btn" type="button" popovertarget="settingsPanel" aria-controls="settingsPanel" aria-expanded="false" aria-label="表示と通知の設定を開く">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+                    </svg>
+                    <span class="btn-label-desktop">設定</span>
                 </button>
-            </div>
+            </nav>
         </header>
 
         <main id="mainContent" class="dashboard-main" tabindex="-1">
-        <!-- Pull-to-Refresh Indicator -->
-        <div id="pullRefreshIndicator" class="pull-refresh-indicator">
-            <div class="pull-refresh-content">
-                <div class="pull-refresh-spinner" aria-hidden="true"></div>
-                <span class="pull-refresh-arrow" id="pullRefreshArrow" aria-hidden="true">↓</span>
-                <span class="pull-refresh-text" id="pullRefreshText">引っ張って更新</span>
-            </div>
-        </div>
-
-        <!-- 気象警報バナー -->
-        <a id="alertBanner" class="alert-banner"
-            href="https://www.jma.go.jp/bosai/warning/#area_type=class20s&area_code=1312200" target="_blank"
-            rel="noopener noreferrer" aria-live="assertive" style="display: none; text-decoration: none;">
-            <span class="alert-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-                    <path d="M12 9v4" />
-                    <path d="M12 17h.01" />
-                </svg></span>
-            <span id="alertText"></span>
-            <span class="alert-link-hint"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                    <polyline points="15 3 21 3 21 9" />
-                    <line x1="10" x2="21" y1="14" y2="3" />
-                </svg> 詳細</span>
-        </a>
-
-        <!-- Current Weather Hero Section -->
-        <div id="weatherHero" class="weather-hero">
-            <div class="sun-times">
-                <div class="sun-time-item">
-                    <span class="sun-label">日の出</span>
-                    <span class="sun-value" id="sunriseTime">--:--</span>
+            <!-- JMA Weather Alert Banner -->
+            <a id="alertBanner" class="alert-banner"
+                href="https://www.jma.go.jp/bosai/warning/#area_type=class20s&area_code=1312200" target="_blank"
+                rel="noopener noreferrer" aria-live="assertive">
+                <div class="alert-banner-main">
+                    <span class="alert-icon" aria-hidden="true">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                            <path d="M12 9v4" />
+                            <path d="M12 17h.01" />
+                        </svg>
+                    </span>
+                    <span id="alertText" class="alert-text"></span>
                 </div>
-                <div class="daylight-progress" aria-hidden="true" title="日中の経過">
-                    <div class="daylight-progress-fill" id="daylightProgressFill"></div>
-                </div>
-                <div class="sun-time-item">
-                    <span class="sun-label">日の入</span>
-                    <span class="sun-value" id="sunsetTime">--:--</span>
-                </div>
-            </div>
-            <div class="weather-hero-center">
-                <div class="weather-hero-icon" id="heroWeatherIcon" aria-hidden="true">☀️</div>
-                <div class="weather-hero-temp" id="heroTempContainer">
-                    <span id="heroTemp" class="hero-temp-value">--</span>
-                    <span class="hero-temp-unit">℃</span>
-                </div>
-                <div class="weather-hero-condition" id="heroCondition">--</div>
-            </div>
-            <div class="weather-hero-info">
-                <div class="weather-hero-info-item">
-                    <span class="info-label" title="センサー温湿度と補助風速から算出した参考値">体感*</span>
-                    <span class="info-value" id="heroFeelsLike">--</span>
-                    <span class="info-unit">℃</span>
-                </div>
-                <div class="weather-hero-info-divider"></div>
-                <div class="weather-hero-info-item">
-                    <span class="info-label">湿度</span>
-                    <span class="info-value" id="heroHumidity">--</span>
-                    <span class="info-unit">%</span>
-                </div>
-                <div class="weather-hero-info-divider"></div>
-                <div class="weather-hero-info-item">
-                    <span class="info-label" title="Open-Meteoの格子予報による参考値">風速*</span>
-                    <span class="info-value" id="heroWind">--</span>
-                    <span class="info-unit">m/s</span>
-                </div>
-                <div class="weather-hero-info-divider"></div>
-                <div class="weather-hero-info-item">
-                    <span class="info-label" title="気象庁・東京地方の6時間区分予報">降水確率</span>
-                    <span class="info-value" id="heroPrecip">--</span>
-                    <span class="info-unit">%</span>
-                </div>
-                <div class="weather-hero-info-divider"></div>
-                <div class="weather-hero-info-item">
-                    <span class="info-label" title="Open-Meteoの格子予報による参考値">気圧*</span>
-                    <span class="info-value" id="heroPressure">--</span>
-                    <span class="info-unit">hPa</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Main Stats -->
-        <div class="main-stats">
-            <div class="stat-card temp">
-                <div class="stat-header">
-                    <span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z" />
-                        </svg></span>
-                    <span id="comfortBadge" class="comfort-badge"></span>
-                </div>
-                <div class="stat-label">現在の気温</div>
-                <div class="stat-value temp"><span id="currentTemp"><span class="skeleton"
-                            style="width:80px;height:40px"></span></span><span class="stat-unit">°C</span></div>
-            </div>
-            <div class="stat-card humidity">
-                <div class="stat-header"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                            <path
-                                d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z" />
-                            <path
-                                d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" />
-                        </svg></span><span id="dewPointBadge" class="dew-point-badge"></span></div>
-                <div class="stat-label">現在の湿度</div>
-                <div class="stat-value humidity"><span id="currentHumidity"><span class="skeleton"
-                            style="width:60px;height:40px"></span></span><span class="stat-unit">%</span></div>
-            </div>
-            <div class="stat-card feels-like">
-                <div class="stat-header"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z" />
-                        </svg></span></div>
-                <div class="stat-label">体感温度</div>
-                <div class="stat-value feels-like"><span id="feelsLike"><span class="skeleton"
-                            style="width:60px;height:40px"></span></span><span class="stat-unit">°C</span></div>
-            </div>
-            <div class="stat-card uv">
-                <div class="stat-header"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                            <circle cx="12" cy="12" r="4" />
-                            <path d="M12 2v2" />
-                            <path d="M12 20v2" />
-                            <path d="m4.93 4.93 1.41 1.41" />
-                            <path d="m17.66 17.66 1.41 1.41" />
-                            <path d="M2 12h2" />
-                            <path d="M20 12h2" />
-                            <path d="m6.34 17.66-1.41 1.41" />
-                            <path d="m19.07 4.93-1.41 1.41" />
-                        </svg></span><span id="uvBadge" class="uv-badge"></span>
-                </div>
-                <div class="stat-label">紫外線指数</div>
-                <div class="stat-value uv"><span id="uvIndex"><span class="skeleton"
-                            style="width:40px;height:40px"></span></span></div>
-            </div>
-            <div class="stat-card high">
-                <div class="stat-header"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
-                            <polyline points="16 7 22 7 22 13" />
-                        </svg></span></div>
-                <div class="stat-label">今日の最高</div>
-                <div class="stat-value high"><span id="todayHigh"><span class="skeleton"
-                            style="width:80px;height:40px"></span></span><span class="stat-unit">°C</span></div>
-            </div>
-            <div class="stat-card low">
-                <div class="stat-header"><span class="stat-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                            <polyline points="22 17 13.5 8.5 8.5 13.5 2 7" />
-                            <polyline points="16 17 22 17 22 11" />
-                        </svg></span></div>
-                <div class="stat-label">今日の最低</div>
-                <div class="stat-value low"><span id="todayLow"><span class="skeleton"
-                            style="width:80px;height:40px"></span></span><span class="stat-unit">°C</span></div>
-            </div>
-        </div>
-
-        <!-- 一言コメント -->
-        <div id="greetingSection" class="comment-card">
-            <div class="comment-label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
-                </svg> 一言コメント</div>
-            <div class="comment-content" id="weatherComment"></div>
-        </div>
-
-        <!-- AI Advisor Section -->
-        <div id="aiAdvisorSection" class="ai-advisor-section">
-            <div class="ai-advisor-header">
-                <span class="ai-advisor-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path
-                            d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
-                        <path d="M5 3v4" />
-                        <path d="M19 17v4" />
-                        <path d="M3 5h4" />
-                        <path d="M17 19h4" />
-                    </svg></span>
-                <span class="ai-advisor-label">AI気象アドバイザー</span>
-                <span class="ai-advisor-time" id="aiAdvisorTime"></span>
-            </div>
-            <div class="ai-advisor-content" id="aiAdvisorContent">
-                <span class="ai-advisor-text" id="aiAdvisorText">分析中...</span>
-                <button type="button" class="ai-advisor-expand" id="aiAdvisorExpand" style="display: none;"
-                    onclick="toggleAiAdvisor()">続きを表示</button>
-            </div>
-        </div>
-
-        <!--
-        FORECAST「雨と天気の見通し」は利用頻度が低いため表示を休止中。
-        気象庁・Yahooの取得処理は、一言コメントと降水判定で引き続き利用する。
-        <section id="forecastBrief" class="forecast-brief" aria-labelledby="forecastBriefTitle" hidden>
-            <div class="forecast-brief-header">
-                <div>
-                    <span class="section-kicker">FORECAST</span>
-                    <h2 id="forecastBriefTitle">雨と天気の見通し</h2>
-                </div>
-                <div class="forecast-freshness" id="forecastFreshness" aria-live="polite"></div>
-            </div>
-            <div class="forecast-brief-grid">
-                <div class="forecast-panel yahoo-nowcast-panel">
-                    <div class="forecast-panel-header">
-                        <span>1時間先までの雨</span>
-                        <span class="source-badge source-yahoo">Yahoo</span>
-                    </div>
-                    <div class="nowcast-cells" id="yahooNowcastCells">
-                        <span class="forecast-placeholder">取得中…</span>
-                    </div>
-                </div>
-                <div class="forecast-panel jma-forecast-panel">
-                    <div class="forecast-panel-header">
-                        <span>東京地方の予報</span>
-                        <span class="source-badge source-jma">気象庁</span>
-                    </div>
-                    <div class="jma-weather-summary" id="jmaWeatherSummary">取得中…</div>
-                    <div class="jma-pop-periods" id="jmaPopPeriods"></div>
-                </div>
-            </div>
-            <div class="forecast-source-note">
-                <span><strong>実測</strong> 外気温・湿度／Yahoo雨量</span>
-                <span><strong>公式予報</strong> 気象庁</span>
-                <span><strong>参考値*</strong> 風・UV・気圧はOpen-Meteo</span>
-            </div>
-        </section>
-        -->
-
-        <!-- Precipitation Chart -->
-        <div id="precipitationCard" class="precipitation-card" style="display: none;">
-            <div class="precipitation-header">
-                <span class="precipitation-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
-                        <path d="M16 14v6" />
-                        <path d="M8 14v6" />
-                        <path d="M12 16v6" />
-                    </svg> 降水量予報</span>
-                <span class="precipitation-time" id="precipTime"></span>
-            </div>
-            <div class="precipitation-chart-container">
-                <canvas id="precipChart" role="img" aria-label="降水量の実測と予報グラフ"></canvas>
-            </div>
-            <div class="precipitation-legend">
-                <span class="legend-item"><span class="legend-obs" aria-hidden="true">●</span> 実測</span>
-                <span class="legend-item"><span class="legend-forecast" aria-hidden="true">○</span> 予報</span>
-            </div>
-            <div id="rainAlert" class="rain-alert" style="display: none;">
-                <span id="rainAlertIcon" class="rain-alert-icon" aria-hidden="true">🌧️</span>
-                <span id="rainAlertText"></span>
-            </div>
-        </div>
-
-        <div class="section-intro history-intro" id="historySection">
-            <div>
-                <span class="section-kicker">HISTORY</span>
-                <h2>気温の推移</h2>
-                <p>必要な期間を選んで、変化だけをすばやく確認できます。</p>
-            </div>
-            <div class="chart-view-switcher" role="group" aria-label="表示するグラフの期間">
-                <button type="button" class="chart-view-btn active" data-chart-view="recent" aria-pressed="true">直近</button>
-                <button type="button" class="chart-view-btn" data-chart-view="week" aria-pressed="false">週間</button>
-                <button type="button" class="chart-view-btn" data-chart-view="long" aria-pressed="false">長期</button>
-                <button type="button" class="chart-view-btn" data-chart-view="moon" aria-pressed="false">月情報</button>
-            </div>
-        </div>
-
-        <!-- Charts Grid -->
-        <div class="charts-grid" id="chartsGrid">
-            <!-- 24時間グラフ -->
-            <div class="chart-card full-width" data-chart-id="chart24h" draggable="true">
-                <div class="chart-header">
-                    <span class="drag-handle" title="ドラッグして並び替え" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                            <circle cx="9" cy="12" r="1" />
-                            <circle cx="9" cy="5" r="1" />
-                            <circle cx="9" cy="19" r="1" />
-                            <circle cx="15" cy="12" r="1" />
-                            <circle cx="15" cy="5" r="1" />
-                            <circle cx="15" cy="19" r="1" />
-                        </svg></span>
-                    <span class="chart-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
-                            <polyline points="16 7 22 7 22 13" />
-                        </svg> <span id="chart24hTitle">直近24時間の気温・湿度</span></span>
-                </div>
-                <div class="chart-container">
-                    <div id="chartSkeleton1" class="chart-skeleton">
-                        <div class="skeleton" style="width:100%;height:100%;border-radius:8px"></div>
-                    </div>
-                    <canvas id="chart24h" role="img" aria-label="直近24時間の気温・湿度グラフ"></canvas>
-                </div>
-                <div class="chart-controls">
-                    <div class="chart-range-selector" id="chartRangeSelector">
-                        <button type="button" class="range-btn" data-hours="3">3h</button>
-                        <button type="button" class="range-btn" data-hours="6">6h</button>
-                        <button type="button" class="range-btn" data-hours="12">12h</button>
-                        <button type="button" class="range-btn active" data-hours="24">24h</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 週間グラフ -->
-            <div class="chart-card" data-chart-id="chartWeek" draggable="true">
-                <div class="chart-header">
-                    <span class="drag-handle" title="ドラッグして並び替え" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                            <circle cx="9" cy="12" r="1" />
-                            <circle cx="9" cy="5" r="1" />
-                            <circle cx="9" cy="19" r="1" />
-                            <circle cx="15" cy="12" r="1" />
-                            <circle cx="15" cy="5" r="1" />
-                            <circle cx="15" cy="19" r="1" />
-                        </svg></span>
-                    <span class="chart-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M3 3v18h18" />
-                            <path d="M18 17V9" />
-                            <path d="M13 17V5" />
-                            <path d="M8 17v-3" />
-                        </svg> 週間気温推移</span>
-                    <span class="chart-badge">30分平均</span>
-                </div>
-                <div class="chart-container">
-                    <div id="chartSkeleton2" class="chart-skeleton">
-                        <div class="skeleton" style="width:100%;height:100%;border-radius:8px"></div>
-                    </div>
-                    <canvas id="chartWeek" role="img" aria-label="週間気温推移グラフ"></canvas>
-                </div>
-            </div>
-
-            <!-- 月情報カード -->
-            <div class="chart-card moon-card" data-chart-id="moonCard" draggable="true">
-                <div class="chart-header">
-                    <span class="drag-handle" title="ドラッグして並び替え" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                            <circle cx="9" cy="12" r="1" />
-                            <circle cx="9" cy="5" r="1" />
-                            <circle cx="9" cy="19" r="1" />
-                            <circle cx="15" cy="12" r="1" />
-                            <circle cx="15" cy="5" r="1" />
-                            <circle cx="15" cy="19" r="1" />
-                        </svg></span>
-                    <span class="chart-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-                        </svg> 月情報</span>
-                    <span class="chart-badge moon-badge" id="moonNextPhaseText">--</span>
-                </div>
-
-                <!-- Moon Info Row -->
-                <div class="moon-info-bar">
-                    <div class="moon-info-group">
-                        <span class="moon-icon" id="moonIcon" aria-hidden="true">🌕</span>
-                        <span class="moon-phase-name" id="moonPhaseName">--</span>
-                    </div>
-                    <div class="moon-info-group">
-                        <span class="moon-stat-label">月齢</span>
-                        <span class="moon-stat-value" id="moonAge">--</span>
-                    </div>
-                    <div class="moon-info-group">
-                        <span class="moon-stat-label">輝面率</span>
-                        <span class="moon-stat-value" id="moonIllumination">--</span><span
-                            class="moon-stat-unit">%</span>
-                    </div>
-                </div>
-
-                <!-- Moon Arc Visualization -->
-                <div class="moon-arc-main">
-                    <svg viewBox="0 0 340 200" class="moon-arc-svg" style="min-height: 200px;"
-                        preserveAspectRatio="xMidYMid meet">
-                        <defs>
-                            <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
-                                <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.7" />
-                                <stop offset="100%" stop-color="#fbbf24" stop-opacity="0" />
-                            </radialGradient>
-                            <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                                <stop offset="0%" stop-color="#60a5fa" />
-                                <stop offset="50%" stop-color="#fbbf24" />
-                                <stop offset="100%" stop-color="#f97316" />
-                            </linearGradient>
-                            <filter id="textShadow" x="-20%" y="-20%" width="140%" height="140%">
-                                <feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="rgba(0,0,0,0.8)" />
-                            </filter>
-                        </defs>
-
-                        <!-- Horizon line -->
-                        <line x1="20" y1="150" x2="320" y2="150" stroke="rgba(148,163,184,0.2)" stroke-width="1"
-                            stroke-dasharray="2,2" />
-                        <text x="170" y="148" text-anchor="middle" fill="rgba(148,163,184,0.4)" font-size="9">地平線</text>
-
-                        <!-- Arc path -->
-                        <path d="M 40 150 Q 170 -20 300 150" fill="none" stroke="url(#arcGrad)" stroke-width="3"
-                            stroke-linecap="round" />
-
-                        <!-- Rise Group (Left) -->
-                        <g class="moon-label-group">
-                            <circle cx="40" cy="150" r="5" fill="#60a5fa" stroke="#0f172a" stroke-width="2" />
-                            <text x="40" y="170" text-anchor="middle" fill="#60a5fa" font-size="10" font-weight="600"
-                                id="moonRiseDirSvg">--</text>
-                            <text x="40" y="184" text-anchor="middle" fill="var(--text-primary)" font-size="13"
-                                font-weight="700" id="moonRiseTimeSvg" filter="url(#textShadow)">--:--</text>
-                            <text x="40" y="196" text-anchor="middle" fill="var(--text-muted)" font-size="9">月の出</text>
-                        </g>
-
-                        <!-- Transit Label (Top Center) -->
-                        <text x="170" y="15" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="500"
-                            style="opacity: 0.8;">南中</text>
-
-                        <!-- Set Group (Right) -->
-                        <g class="moon-label-group">
-                            <circle cx="300" cy="150" r="5" fill="#f97316" stroke="#0f172a" stroke-width="2" />
-                            <text x="300" y="170" text-anchor="middle" fill="#f97316" font-size="10" font-weight="600"
-                                id="moonSetDirSvg">--</text>
-                            <text x="300" y="184" text-anchor="middle" fill="var(--text-primary)" font-size="13"
-                                font-weight="700" id="moonSetTimeSvg" filter="url(#textShadow)">--:--</text>
-                            <text x="300" y="196" text-anchor="middle" fill="var(--text-muted)" font-size="9">月の入</text>
-                        </g>
-
-                        <!-- Current Moon Marker & Glow -->
-                        <circle id="moonGlowCircle" cx="170" cy="70" r="22" fill="url(#moonGlow)" />
-                        <circle id="moonPosition" cx="170" cy="70" r="9" fill="#fbbf24" stroke="#0f172a"
-                            stroke-width="1.5" />
-
-                        <!-- Current Position Info (Floating) -->
-                        <g id="moonCurrentInfoGroup" opacity="0">
-                            <rect id="moonInfoBg" x="0" y="0" width="60" height="20" rx="4" fill="rgba(15,23,42,0.8)"
-                                stroke="rgba(251,191,36,0.3)" stroke-width="1" />
-                            <text id="moonCurrentInfoSvg" x="0" y="0" text-anchor="middle" fill="#fbbf24" font-size="10"
-                                font-weight="600" dy="4">--</text>
-                        </g>
-                    </svg>
-                </div>
-
-                <!-- Full Moon Notice -->
-                <div id="fullMoonNotice" class="moon-notice" style="display: none;">
-                    <span id="fullMoonNoticeText"></span>
-                </div>
-            </div>
-
-            <!-- 月別グラフ -->
-            <div class="chart-card" data-chart-id="chartMonthly" draggable="true">
-                <div class="chart-header">
-                    <span class="drag-handle" title="ドラッグして並び替え" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                            <circle cx="9" cy="12" r="1" />
-                            <circle cx="9" cy="5" r="1" />
-                            <circle cx="9" cy="19" r="1" />
-                            <circle cx="15" cy="12" r="1" />
-                            <circle cx="15" cy="5" r="1" />
-                            <circle cx="15" cy="19" r="1" />
-                        </svg></span>
-                    <span class="chart-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                            <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
-                            <line x1="16" x2="16" y1="2" y2="6" />
-                            <line x1="8" x2="8" y1="2" y2="6" />
-                            <line x1="3" x2="21" y1="10" y2="10" />
-                        </svg> 月別 最高/最低気温</span>
-                    <span class="chart-badge">全期間</span>
-                </div>
-                <div class="chart-container">
-                    <div id="chartSkeleton3" class="chart-skeleton">
-                        <div class="skeleton" style="width:100%;height:100%;border-radius:8px"></div>
-                    </div>
-                    <canvas id="chartMonthly" role="img" aria-label="月別の最高・最低気温グラフ"></canvas>
-                </div>
-            </div>
-
-            <!-- 日別グラフ -->
-            <div class="chart-card full-width" data-chart-id="chartYearly" draggable="true">
-                <div class="chart-header">
-                    <span class="drag-handle" title="ドラッグして並び替え" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                            <circle cx="9" cy="12" r="1" />
-                            <circle cx="9" cy="5" r="1" />
-                            <circle cx="9" cy="19" r="1" />
-                            <circle cx="15" cy="12" r="1" />
-                            <circle cx="15" cy="5" r="1" />
-                            <circle cx="15" cy="19" r="1" />
-                        </svg></span>
-                    <span class="chart-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                            <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
-                            <line x1="16" x2="16" y1="2" y2="6" />
-                            <line x1="8" x2="8" y1="2" y2="6" />
-                            <line x1="3" x2="21" y1="10" y2="10" />
-                            <path d="M8 14h.01" />
-                            <path d="M12 14h.01" />
-                            <path d="M16 14h.01" />
-                            <path d="M8 18h.01" />
-                            <path d="M12 18h.01" />
-                            <path d="M16 18h.01" />
-                        </svg> 日別 最高/最低気温</span>
-                    <span class="chart-badge">全期間</span>
-                </div>
-                <div class="chart-container">
-                    <div id="chartSkeleton4" class="chart-skeleton">
-                        <div class="skeleton" style="width:100%;height:100%;border-radius:8px"></div>
-                    </div>
-                    <canvas id="chartYearly" role="img" aria-label="日別の最高・最低気温グラフ"></canvas>
-                </div>
-            </div>
-        </div>
-
-        <!-- Report Link -->
-        <a href="report.html" class="report-link-card" id="reportLinkCard">
-            <div class="report-link-content">
-                <span class="report-link-icon" aria-hidden="true">
-                    <svg class="icon icon-md" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M3 3v18h18" />
-                        <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3" />
+                <span class="alert-link-hint">
+                    <span>気象庁で詳細</span>
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                        <polyline points="15 3 21 3 21 9" />
+                        <line x1="10" x2="21" y1="14" y2="3" />
                     </svg>
                 </span>
-                <div>
-                    <span class="report-link-title">分析レポート</span>
-                    <span class="report-link-subtitle">週次・月次の詳細な気象分析</span>
+            </a>
+
+            <!-- 1. Unified Live Observation Deck (Zero Duplication) -->
+            <section class="observation-deck" aria-label="現在の気象観測">
+                <div id="weatherHero" class="weather-hero">
+                    <div class="hero-primary-row">
+                        <div class="weather-hero-icon" id="heroWeatherIcon" aria-hidden="true">☀️</div>
+                        <div class="hero-readout">
+                            <div class="weather-hero-temp" id="heroTempContainer">
+                                <span id="heroTemp" class="hero-temp-value">--</span>
+                                <span class="hero-temp-unit">℃</span>
+                            </div>
+                            <div class="hero-condition-row">
+                                <span class="weather-hero-condition" id="heroCondition">--</span>
+                                <span id="comfortBadge" class="comfort-badge"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hero-range-strip">
+                        <div class="range-metrics">
+                            <div class="range-metric">
+                                <span class="range-metric-label">今日の最低</span>
+                                <span class="range-metric-val low"><span id="todayLow"><span class="skeleton"></span></span>℃</span>
+                            </div>
+                            <div class="range-metric range-metric--center">
+                                <span class="range-metric-label">実測外気温</span>
+                                <span class="range-metric-val"><span id="currentTemp"><span class="skeleton"></span></span>℃</span>
+                            </div>
+                            <div class="range-metric range-metric--end">
+                                <span class="range-metric-label">今日の最高</span>
+                                <span class="range-metric-val high"><span id="todayHigh"><span class="skeleton"></span></span>℃</span>
+                            </div>
+                        </div>
+
+                        <div class="sun-times">
+                            <div class="sun-time-item">
+                                <span class="sun-label">日の出</span>
+                                <span class="sun-value" id="sunriseTime">--:--</span>
+                            </div>
+                            <div class="daylight-progress" aria-hidden="true" title="日中の経過">
+                                <div class="daylight-progress-fill" id="daylightProgressFill"></div>
+                            </div>
+                            <div class="sun-time-item">
+                                <span class="sun-label">日の入</span>
+                                <span class="sun-value" id="sunsetTime">--:--</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
-            <span class="report-link-arrow" aria-hidden="true">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <polyline points="9 18 15 12 9 6" />
-                </svg>
-            </span>
-        </a>
+
+                <!-- 6 Non-Duplicated Environmental Submetrics -->
+                <div class="main-stats">
+                    <div class="stat-card humidity">
+                        <div class="stat-header">
+                            <span class="stat-title-pair">
+                                <span class="stat-icon" aria-hidden="true">
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                                    </svg>
+                                </span>
+                                <span>湿度</span>
+                            </span>
+                            <span id="dewPointBadge" class="stat-sub-meta"></span>
+                        </div>
+                        <div class="stat-value humidity">
+                            <span id="currentHumidity"><span class="skeleton"></span></span><span class="stat-unit">%</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card feels-like">
+                        <div class="stat-header">
+                            <span class="stat-title-pair" title="センサー温湿度と補助風速から算出した参考値">
+                                <span class="stat-icon" aria-hidden="true">
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z" />
+                                    </svg>
+                                </span>
+                                <span>体感温度*</span>
+                            </span>
+                        </div>
+                        <div class="stat-value feels-like">
+                            <span id="feelsLike"><span class="skeleton"></span></span><span class="stat-unit">℃</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card wind">
+                        <div class="stat-header">
+                            <span class="stat-title-pair" title="Open-Meteoの格子予報による参考値">
+                                <span class="stat-icon" aria-hidden="true">
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2" />
+                                        <path d="M9.6 4.6A2 2 0 1 1 11 8H2" />
+                                        <path d="M12.6 19.4A2 2 0 1 0 14 16H2" />
+                                    </svg>
+                                </span>
+                                <span>風速*</span>
+                            </span>
+                        </div>
+                        <div class="stat-value">
+                            <span id="heroWind">--</span><span class="stat-unit">m/s</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card precip-prob">
+                        <div class="stat-header">
+                            <span class="stat-title-pair" title="気象庁・東京地方の6時間区分予報">
+                                <span class="stat-icon" aria-hidden="true">
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
+                                        <path d="M16 14v6" />
+                                        <path d="M8 14v6" />
+                                        <path d="M12 16v6" />
+                                    </svg>
+                                </span>
+                                <span>降水確率</span>
+                            </span>
+                        </div>
+                        <div class="stat-value">
+                            <span id="heroPrecip">--</span><span class="stat-unit">%</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card uv">
+                        <div class="stat-header">
+                            <span class="stat-title-pair">
+                                <span class="stat-icon" aria-hidden="true">
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="4" />
+                                        <path d="M12 2v2" /><path d="M12 20v2" />
+                                        <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+                                        <path d="M2 12h2" /><path d="M20 12h2" />
+                                        <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+                                    </svg>
+                                </span>
+                                <span>紫外線指数</span>
+                            </span>
+                            <span id="uvBadge" class="stat-sub-meta uv-badge"></span>
+                        </div>
+                        <div class="stat-value uv">
+                            <span id="uvIndex">--</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card pressure">
+                        <div class="stat-header">
+                            <span class="stat-title-pair" title="Open-Meteoの格子予報による参考値">
+                                <span class="stat-icon" aria-hidden="true">
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="m12 14 4-4" />
+                                        <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+                                    </svg>
+                                </span>
+                                <span>気圧*</span>
+                            </span>
+                        </div>
+                        <div class="stat-value">
+                            <span id="heroPressure">--</span><span class="stat-unit">hPa</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Intelligence Stack: Quick Comment, AI Advisor, Precipitation Nowcast -->
+            <section class="intelligence-grid" aria-label="気象コメントと降水予報">
+                <div id="greetingSection" class="comment-card">
+                    <div class="comment-label">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+                        </svg>
+                        <span>ひとこと判断</span>
+                    </div>
+                    <div class="comment-content" id="weatherComment"></div>
+                </div>
+
+                <article id="aiAdvisorSection" class="ai-advisor-section">
+                    <div class="ai-advisor-header">
+                        <span class="ai-advisor-title-group">
+                            <span class="ai-advisor-icon" aria-hidden="true">
+                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+                                </svg>
+                            </span>
+                            <span>AI気象アドバイザー</span>
+                        </span>
+                        <span class="ai-advisor-time" id="aiAdvisorTime"></span>
+                    </div>
+                    <div class="ai-advisor-content" id="aiAdvisorContent">
+                        <div class="ai-advisor-text" id="aiAdvisorText">最新の解説を読み込んでいます…</div>
+                        <button type="button" class="ai-advisor-expand" id="aiAdvisorExpand" hidden
+                            onclick="toggleAiAdvisor()">続きを表示</button>
+                    </div>
+                </article>
+
+                <section id="precipitationCard" class="precipitation-card" hidden aria-label="降水量ナウキャスト">
+                    <div class="precipitation-header">
+                        <span class="precipitation-title">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
+                                <path d="M16 14v6" />
+                                <path d="M8 14v6" />
+                                <path d="M12 16v6" />
+                            </svg>
+                            <span>60分降水量予報</span>
+                        </span>
+                        <span class="precipitation-time" id="precipTime"></span>
+                    </div>
+                    <div class="precipitation-chart-container">
+                        <canvas id="precipChart" role="img" aria-label="降水量の実測と予報グラフ"></canvas>
+                    </div>
+                    <div class="precipitation-legend">
+                        <span class="legend-item"><span class="legend-swatch legend-swatch--obs" aria-hidden="true"></span>実測</span>
+                        <span class="legend-item"><span class="legend-swatch legend-swatch--forecast" aria-hidden="true"></span>予報</span>
+                    </div>
+                    <div id="rainAlert" class="rain-alert">
+                        <span id="rainAlertIcon" class="rain-alert-icon" aria-hidden="true">🌧️</span>
+                        <span id="rainAlertText"></span>
+                    </div>
+                </section>
+            </section>
+
+            <!-- 3. History Workbench (Pure Time-Series Tabs, Zero D&D Conflicts) -->
+            <section class="history-section" id="historySection" aria-labelledby="historyTitle">
+                <div class="section-heading-row history-intro">
+                    <h2 id="historyTitle" class="section-title">気温の推移</h2>
+                    <div class="segmented-tabs chart-view-switcher" role="tablist" aria-label="表示するグラフの期間">
+                        <button type="button" id="tab-recent" class="chart-view-btn active" role="tab"
+                            aria-selected="true" aria-controls="panel-recent" data-chart-view="recent" tabindex="0">直近</button>
+                        <button type="button" id="tab-week" class="chart-view-btn" role="tab"
+                            aria-selected="false" aria-controls="panel-week" data-chart-view="week" tabindex="-1">週間</button>
+                        <button type="button" id="tab-long" class="chart-view-btn" role="tab"
+                            aria-selected="false" aria-controls="panel-long" data-chart-view="long" tabindex="-1">長期</button>
+                    </div>
+                </div>
+
+                <div class="charts-grid" id="chartsGrid">
+                    <!-- Panel 1: Recent (3h / 6h / 12h / 24h) -->
+                    <div id="panel-recent" class="chart-card" role="tabpanel" aria-labelledby="tab-recent" data-chart-id="chart24h">
+                        <div class="chart-header">
+                            <span class="chart-title">
+                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                                    <polyline points="16 7 22 7 22 13" />
+                                </svg>
+                                <span id="chart24hTitle">直近24時間の気温・湿度</span>
+                            </span>
+                            <span class="chart-meta-text">前時間帯比較付き</span>
+                        </div>
+                        <div class="chart-container">
+                            <div id="chartSkeleton1" class="chart-skeleton">直近データを読み込み中…</div>
+                            <canvas id="chart24h" role="img" aria-label="直近24時間の気温・湿度グラフ"></canvas>
+                        </div>
+                        <div class="chart-controls">
+                            <div class="chart-range-selector" id="chartRangeSelector" role="group" aria-label="表示時間範囲">
+                                <button type="button" class="range-btn" data-hours="3" aria-pressed="false">3h</button>
+                                <button type="button" class="range-btn" data-hours="6" aria-pressed="false">6h</button>
+                                <button type="button" class="range-btn" data-hours="12" aria-pressed="false">12h</button>
+                                <button type="button" class="range-btn active" data-hours="24" aria-pressed="true">24h</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel 2: Weekly -->
+                    <div id="panel-week" class="chart-card" role="tabpanel" aria-labelledby="tab-week" data-chart-id="chartWeek" hidden>
+                        <div class="chart-header">
+                            <span class="chart-title">
+                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M3 3v18h18" />
+                                    <path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" />
+                                </svg>
+                                <span>週間気温推移</span>
+                            </span>
+                            <span class="chart-meta-text">30分間隔</span>
+                        </div>
+                        <div class="chart-container">
+                            <div id="chartSkeleton2" class="chart-skeleton">週間アーカイブを読み込み中…</div>
+                            <canvas id="chartWeek" role="img" aria-label="週間気温推移グラフ"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Panel 3: Long-term (Monthly + Daily) -->
+                    <div id="panel-long" class="charts-long-pair" role="tabpanel" aria-labelledby="tab-long" data-chart-id="chartLong" hidden>
+                        <div class="chart-card" data-chart-id="chartMonthly">
+                            <div class="chart-header">
+                                <span class="chart-title">
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                                        <line x1="16" x2="16" y1="2" y2="6" />
+                                        <line x1="8" x2="8" y1="2" y2="6" />
+                                        <line x1="3" x2="21" y1="10" y2="10" />
+                                    </svg>
+                                    <span>月別 最高・最低気温</span>
+                                </span>
+                                <span class="chart-meta-text">全期間</span>
+                            </div>
+                            <div class="chart-container">
+                                <div id="chartSkeleton3" class="chart-skeleton">月別アーカイブを読み込み中…</div>
+                                <canvas id="chartMonthly" role="img" aria-label="月別の最高・最低気温グラフ"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card" data-chart-id="chartYearly">
+                            <div class="chart-header">
+                                <span class="chart-title">
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                                        <line x1="16" x2="16" y1="2" y2="6" />
+                                        <line x1="8" x2="8" y1="2" y2="6" />
+                                        <line x1="3" x2="21" y1="10" y2="10" />
+                                    </svg>
+                                    <span>日別 最高・最低気温</span>
+                                </span>
+                                <span class="chart-meta-text">全期間</span>
+                            </div>
+                            <div class="chart-container">
+                                <div id="chartSkeleton4" class="chart-skeleton">日別アーカイブを読み込み中…</div>
+                                <canvas id="chartYearly" role="img" aria-label="日別の最高・最低気温グラフ"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. Lower Deck: Independent Moon & Sky Card + Report & Even 6-Cell Archive Stats -->
+            <section class="lower-deck" aria-label="月齢と長期観測サマリー">
+                <article id="moonCard" class="moon-card" aria-label="月齢と月の軌道">
+                    <div class="moon-header">
+                        <h2 class="moon-title">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                            </svg>
+                            <span>月齢・月の軌道</span>
+                        </h2>
+                        <span class="moon-next-text" id="moonNextPhaseText">--</span>
+                    </div>
+
+                    <div class="moon-info-bar">
+                        <div class="moon-info-group moon-info-group--phase">
+                            <span class="moon-stat-label">現在の月相</span>
+                            <div class="moon-phase-row">
+                                <span class="moon-icon" id="moonIcon" aria-hidden="true">🌕</span>
+                                <span class="moon-phase-name" id="moonPhaseName">--</span>
+                            </div>
+                        </div>
+                        <div class="moon-info-group">
+                            <span class="moon-stat-label">月齢</span>
+                            <span class="moon-stat-val-row"><span class="moon-stat-value" id="moonAge">--</span></span>
+                        </div>
+                        <div class="moon-info-group">
+                            <span class="moon-stat-label">輝面率</span>
+                            <span class="moon-stat-val-row"><span class="moon-stat-value" id="moonIllumination">--</span><span class="moon-stat-unit">%</span></span>
+                        </div>
+                    </div>
+
+                    <div class="moon-arc-main">
+                        <svg viewBox="0 0 340 188" class="moon-arc-svg" role="img" aria-label="月の出から月の入りまでの軌道図">
+                            <defs>
+                                <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.55" />
+                                    <stop offset="100%" stop-color="#fbbf24" stop-opacity="0" />
+                                </radialGradient>
+                                <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#38bdf8" />
+                                    <stop offset="50%" stop-color="#f59e0b" />
+                                    <stop offset="100%" stop-color="#ea580c" />
+                                </linearGradient>
+                            </defs>
+
+                            <line x1="20" y1="138" x2="320" y2="138" stroke="var(--moon-horizon)" stroke-width="1" stroke-dasharray="3,3" />
+                            <text x="170" y="133" text-anchor="middle" fill="var(--ui-text-muted)" font-size="9.5">地平線</text>
+
+                            <path d="M 40 138 Q 170 -16 300 138" fill="none" stroke="url(#arcGrad)" stroke-width="3" stroke-linecap="round" />
+
+                            <g class="moon-label-group">
+                                <circle cx="40" cy="138" r="4.5" fill="#38bdf8" stroke="var(--moon-stroke-ring)" stroke-width="2" />
+                                <text x="40" y="156" text-anchor="middle" fill="var(--ui-cool)" font-size="10" font-weight="600" id="moonRiseDirSvg">--</text>
+                                <text x="40" y="170" text-anchor="middle" fill="var(--ui-text)" font-size="12.5" font-weight="700" id="moonRiseTimeSvg">--:--</text>
+                                <text x="40" y="182" text-anchor="middle" fill="var(--ui-text-muted)" font-size="9.5">月の出</text>
+                            </g>
+
+                            <text x="170" y="15" text-anchor="middle" fill="var(--ui-warning)" font-size="10" font-weight="600">南中</text>
+
+                            <g class="moon-label-group">
+                                <circle cx="300" cy="138" r="4.5" fill="#ea580c" stroke="var(--moon-stroke-ring)" stroke-width="2" />
+                                <text x="300" y="156" text-anchor="middle" fill="var(--ui-warm)" font-size="10" font-weight="600" id="moonSetDirSvg">--</text>
+                                <text x="300" y="170" text-anchor="middle" fill="var(--ui-text)" font-size="12.5" font-weight="700" id="moonSetTimeSvg">--:--</text>
+                                <text x="300" y="182" text-anchor="middle" fill="var(--ui-text-muted)" font-size="9.5">月の入</text>
+                            </g>
+
+                            <circle id="moonGlowCircle" cx="170" cy="64" r="20" fill="url(#moonGlow)" />
+                            <circle id="moonPosition" cx="170" cy="64" r="8.5" fill="#f59e0b" stroke="var(--moon-stroke-ring)" stroke-width="2" />
+
+                            <g id="moonCurrentInfoGroup" opacity="0">
+                                <rect id="moonInfoBg" x="-44" y="-11" width="88" height="22" rx="6"
+                                    fill="var(--moon-label-bg)" stroke="var(--moon-label-border)" stroke-width="1" />
+                                <text id="moonCurrentInfoSvg" x="0" y="0" text-anchor="middle" fill="var(--moon-label-text)"
+                                    font-size="10.5" font-weight="600" dy="4">--</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <div id="fullMoonNotice" class="moon-notice" hidden>
+                        <span id="fullMoonNoticeText"></span>
+                    </div>
+                </article>
+
+                <div class="lower-right-stack">
+                    <a href="report.html" class="report-link-card" id="reportLinkCard">
+                        <div class="report-link-content">
+                            <span class="report-link-icon" aria-hidden="true">
+                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M3 3v18h18" />
+                                    <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3" />
+                                </svg>
+                            </span>
+                            <div>
+                                <span class="report-link-title">週次・月次 分析レポート</span>
+                                <span class="report-link-subtitle">前年比較・季節マイルストーン・月別ヒートマップ</span>
+                            </div>
+                        </div>
+                        <span class="report-link-arrow" aria-hidden="true">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <polyline points="9 18 15 12 9 6" />
+                            </svg>
+                        </span>
+                    </a>
+
+                    <section class="archive-summary-card" aria-label="長期観測サマリー">
+                        <div class="archive-summary-header">
+                            <h2 class="archive-summary-title">観測サマリー</h2>
+                            <span class="archive-summary-period">2024/3 〜 現在</span>
+                        </div>
+                        <div class="footer-stats">
+                            <div class="footer-stat">
+                                <div class="footer-stat-label">年間最高</div>
+                                <div class="footer-stat-value highlight"><span id="yearHigh">--</span>℃</div>
+                            </div>
+                            <div class="footer-stat">
+                                <div class="footer-stat-label">年間最低</div>
+                                <div class="footer-stat-value cool"><span id="yearLow">--</span>℃</div>
+                            </div>
+                            <div class="footer-stat">
+                                <div class="footer-stat-label">今週平均</div>
+                                <div class="footer-stat-value"><span id="weekAvg">--</span>℃</div>
+                            </div>
+                            <div class="footer-stat">
+                                <div class="footer-stat-label">前週比</div>
+                                <div class="footer-stat-value" id="weekDiff"><span id="weekDiffValue">--</span></div>
+                            </div>
+                            <div class="footer-stat">
+                                <div class="footer-stat-label">24時間最高</div>
+                                <div class="footer-stat-value highlight"><span id="last24hHigh">--</span>℃</div>
+                            </div>
+                            <div class="footer-stat">
+                                <div class="footer-stat-label">24時間最低</div>
+                                <div class="footer-stat-value cool"><span id="last24hLow">--</span>℃</div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </section>
         </main>
 
         <footer class="dashboard-footer">
-        <!-- Footer Stats -->
-        <div class="footer-stats">
-            <div class="footer-stat">
-                <div class="footer-stat-label">年間最高</div>
-                <div class="footer-stat-value highlight"><span id="yearHigh">--</span>°C</div>
-            </div>
-            <div class="footer-stat">
-                <div class="footer-stat-label">年間最低</div>
-                <div class="footer-stat-value cool"><span id="yearLow">--</span>°C</div>
-            </div>
-            <div class="footer-stat">
-                <div class="footer-stat-label">今週平均</div>
-                <div class="footer-stat-value"><span id="weekAvg">--</span>°C</div>
-            </div>
-            <div class="footer-stat">
-                <div class="footer-stat-label">前週比</div>
-                <div class="footer-stat-value" id="weekDiff"><span id="weekDiffValue">--</span></div>
-            </div>
-            <div class="footer-stat">
-                <div class="footer-stat-label">24h最高</div>
-                <div class="footer-stat-value highlight"><span id="last24hHigh">--</span>°C</div>
-            </div>
-            <div class="footer-stat">
-                <div class="footer-stat-label">24h最低</div>
-                <div class="footer-stat-value cool"><span id="last24hLow">--</span>°C</div>
-            </div>
-            <div class="footer-stat">
-                <div class="footer-stat-label">データ期間</div>
-                <div class="footer-stat-value">2024/3 〜 現在</div>
-            </div>
-        </div>
-
-        <!-- Footer Notification Toggle -->
-        <div class="footer-notification-area">
-            <button id="notificationToggle" type="button" class="footer-notification-btn" onclick="toggleNotifications()"
-                title="プッシュ通知の設定">
-                <span id="notificationIcon" aria-hidden="true">
-                    <!-- BellOff icon (default disabled) -->
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5" />
-                        <path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7" />
-                        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-                        <path d="m2 2 20 20" />
-                    </svg>
-                </span>
-                <span id="notificationText" class="footer-notification-text">通知OFF</span>
-            </button>
-            <button id="modeToggle" type="button" class="footer-mode-btn" onclick="toggleViewMode()" title="表示モード切替">
-                <span id="modeIcon" aria-hidden="true">
-                    <!-- LayoutGrid icon (normal mode) -->
-                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <rect width="7" height="7" x="3" y="3" rx="1" />
-                        <rect width="7" height="7" x="14" y="3" rx="1" />
-                        <rect width="7" height="7" x="14" y="14" rx="1" />
-                        <rect width="7" height="7" x="3" y="14" rx="1" />
-                    </svg>
-                </span>
-                <span id="modeText" class="footer-mode-text">通常モード</span>
-            </button>
-        </div>
-
-        <div class="version-info">v3.8.2 <span style="opacity: 0.5; font-size: 0.75em;">| 最終更新: 2026/08/12</span>
-        </div>
+            <span>葛飾区東金町 屋外温湿度センサー（* は Open-Meteo 格子予報の参考値）</span>
+            <span class="version-info">v4.0.0 · 2026/11/29</span>
         </footer>
     </div>
 
-    <!-- ====================================================================
-         JavaScript ファイル（分割版）
-         ====================================================================
-         
-         読み込み順序が重要！依存関係に注意:
-         1. config.js - 設定・グローバル変数（最初に読み込み必須）
-         2. notifications.js - 通知システム
-         3. utils.js - ユーティリティ関数
-         4. precipitation.js - 降水判定システム ★重要
-         5. moon.js - 月計算・表示
-         6. ui.js - UI更新処理
-         7. weather-api.js - API呼び出し（precipitation.js/ui.jsに依存）
-         8. comments.js - 一言コメント生成 ★最重要
-         9. charts.js - グラフ描画
-         10. init.js - 初期化・イベント処理（最後に読み込み）
-         
-         ※ main.js はバックアップとして残しています
-         ==================================================================== -->
-
-    <!-- 1. 設定・グローバル変数 -->
-    <script src="js/config.js?v=20260801"></script>
-
-    <!-- 2. 通知システム -->
-    <script src="js/notifications.js"></script>
-
-    <!-- 3. ユーティリティ関数 -->
-    <script src="js/utils.js?v=20261114a"></script>
-
-    <!-- 3.5 気象庁予報・Yahoo短時間予報の表示 -->
-    <script src="js/forecast.js?v=20260801b"></script>
-
-    <!-- 4. 降水判定システム -->
-    <script src="js/precipitation.js?v=20260801"></script>
-
-    <!-- 5. 月計算・表示 -->
-    <script src="js/moon.js"></script>
-
-    <!-- 6. UI更新処理 -->
-    <script src="js/ui.js?v=20260812"></script>
-
-    <!-- 7. API呼び出し -->
-    <script src="js/weather-api.js?v=20260815"></script>
-
-    <!-- 8. 一言コメント生成 -->
-    <script src="js/comments.js?v=20260815"></script>
-
-    <!-- 9. グラフ描画 -->
-    <script src="js/charts.js"></script>
-
-    <!-- 10. 初期化・イベント処理 -->
-    <script src="js/init.js"></script>
-
-    <!-- 表示層のみの再設計。データ取得・計算処理には依存しない -->
-    <script src="js/redesign.js?v=20261114a"></script>
+    <!-- Deferred application scripts (ordered for VM-testable global architecture) -->
+    <script defer src="js/config.js?v=20261129a"></script>
+    <script defer src="js/notifications.js?v=20261129a"></script>
+    <script defer src="js/utils.js?v=20261129a"></script>
+    <script defer src="js/forecast.js?v=20261129a"></script>
+    <script defer src="js/precipitation.js?v=20261129a"></script>
+    <script defer src="js/moon.js?v=20261129a"></script>
+    <script defer src="js/ui.js?v=20261129a"></script>
+    <script defer src="js/weather-api.js?v=20261129a"></script>
+    <script defer src="js/comments.js?v=20261129a"></script>
+    <script defer src="js/charts.js?v=20261129a"></script>
+    <script defer src="js/init.js?v=20261129a"></script>
+    <script defer src="js/redesign.js?v=20261129a"></script>
 </body>
 
 </html>

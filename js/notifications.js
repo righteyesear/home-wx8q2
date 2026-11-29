@@ -1,50 +1,49 @@
 // =====================================================
-// notifications.js - プッシュ通知システム
+// notifications.js - Web Push 通知管理（SVG維持・非侵襲通知）
 // =====================================================
-// 修正時: 通知の有効化/無効化、VAPID設定、購読処理など
-//
-// 依存: config.js (notificationsEnabled, TEMP_ALERT_THRESHOLD)
 
-// Request notification permission on load
+function notifyUserFeedback(message) {
+    if (typeof showAppToast === 'function' && showAppToast(message)) return;
+    if (typeof alert === 'function') alert(message);
+}
+
 function requestNotificationPermission() {
     if ('Notification' in window && Notification.permission === 'default') {
         Notification.requestPermission().then(p => {
             if (p === 'granted') {
                 notificationsEnabled = true;
-                localStorage.setItem('notifications', 'true');
+                try { localStorage.setItem('notifications', 'true'); } catch (e) {}
             }
         });
     }
 }
 
-// Send notification if conditions are met
 function checkAndNotify(temp) {
     if (!notificationsEnabled || Notification.permission !== 'granted') return;
     if (temp >= TEMP_ALERT_THRESHOLD) {
-        new Notification('🌡️ 外気温モニター', {
-            body: `${temp.toFixed(1)}°C - 猛暑警報！熱中症に注意してください`,
-            icon: '🌡️',
+        new Notification('外気温モニター', {
+            body: `${temp.toFixed(1)}℃ - 猛暑警報！熱中症に注意してください`,
+            icon: './icons/icon-192.png',
             tag: 'temp-alert'
         });
     } else if (temp <= 0) {
-        new Notification('🌡️ 外気温モニター', {
-            body: `${temp.toFixed(1)}°C - 氷点下です。凍結に注意`,
-            icon: '❄️',
+        new Notification('外気温モニター', {
+            body: `${temp.toFixed(1)}℃ - 氷点下です。凍結に注意してください`,
+            icon: './icons/icon-192.png',
             tag: 'temp-alert'
         });
     }
 }
 
-// =====================================================
-// PUSH NOTIFICATION MANAGEMENT
-// =====================================================
-
-// VAPID public key for Web Push
 const VAPID_PUBLIC_KEY = 'BPcLliQGMqx_XC_LpymDjhVNerzB1TJb9oqAfpeS9VyTxW7Ab3Heo5Yx_cvItV8HAZnO6NPLcbvtTU6IiAF-I4E';
-
-// Your Cloudflare Worker subscription endpoint
 const PUSH_SUBSCRIBE_URL = 'https://push-notifications.miurayukimail.workers.dev/api/subscribe';
 let notificationSyncFailed = false;
+
+const NOTIFICATION_ICONS = {
+    on: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+    off: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg>',
+    warn: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>'
+};
 
 async function syncPushSubscription(subscription) {
     const response = await fetch(PUSH_SUBSCRIBE_URL, {
@@ -60,22 +59,16 @@ async function syncPushSubscription(subscription) {
 }
 
 async function toggleNotifications() {
-    // Check if notifications are supported
     if (!('Notification' in window) || !('serviceWorker' in navigator)) {
-        alert('このブラウザはプッシュ通知に対応していません');
+        notifyUserFeedback('このブラウザはプッシュ通知に対応していません');
         return;
     }
-
-    // Check if VAPID key is set
     if (!VAPID_PUBLIC_KEY || !PUSH_SUBSCRIBE_URL) {
-        alert('通知機能はまだ設定中です。しばらくお待ちください。');
+        notifyUserFeedback('通知機能は現在設定中です');
         return;
     }
-
-    const permission = Notification.permission;
-
-    if (permission === 'denied') {
-        alert('通知がブロックされています。ブラウザの設定から許可してください。');
+    if (Notification.permission === 'denied') {
+        notifyUserFeedback('通知がブロックされています。ブラウザの設定から許可してください');
         return;
     }
 
@@ -87,12 +80,10 @@ async function toggleNotifications() {
             if (notificationSyncFailed) {
                 await syncPushSubscription(subscription);
                 updateNotificationUI(true);
-                console.log('[Notification] Subscription re-synced');
+                notifyUserFeedback('プッシュ通知を再同期しました');
                 return;
             }
-            // Already subscribed - unsubscribe
             await subscription.unsubscribe();
-            // Notify server to remove subscription
             const response = await fetch(PUSH_SUBSCRIBE_URL, {
                 method: 'DELETE',
                 headers: { 'Content-Type': 'application/json' },
@@ -102,27 +93,22 @@ async function toggleNotifications() {
                 console.warn('[Notification] Server unsubscribe failed:', response.status);
             }
             updateNotificationUI(false);
-            console.log('[Notification] Unsubscribed');
+            notifyUserFeedback('プッシュ通知をオフにしました');
         } else {
-            // Not subscribed - request permission and subscribe
             const result = await Notification.requestPermission();
-
             if (result === 'granted') {
                 const newSubscription = await registration.pushManager.subscribe({
                     userVisibleOnly: true,
                     applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
                 });
-
                 try {
-                    // Server registration is part of successful subscription.
                     await syncPushSubscription(newSubscription);
                 } catch (syncError) {
                     await newSubscription.unsubscribe().catch(() => {});
                     throw syncError;
                 }
-
                 updateNotificationUI(true);
-                console.log('[Notification] Subscribed and synced');
+                notifyUserFeedback('プッシュ通知をオンにしました');
             } else {
                 updateNotificationUI(false, result === 'denied');
             }
@@ -130,7 +116,16 @@ async function toggleNotifications() {
     } catch (err) {
         console.error('[Notification] Error:', err);
         updateNotificationUI(false, false, true);
-        alert('通知の設定中にエラー: ' + err.message);
+        notifyUserFeedback('通知設定エラー: ' + err.message);
+    }
+}
+
+function setNotificationIcon(icon, kind) {
+    if (!icon) return;
+    if ('innerHTML' in icon) {
+        icon.innerHTML = NOTIFICATION_ICONS[kind] || NOTIFICATION_ICONS.off;
+    } else {
+        icon.textContent = kind === 'on' ? '🔔' : kind === 'warn' ? '⚠️' : '🔕';
     }
 }
 
@@ -144,7 +139,8 @@ function updateNotificationUI(enabled, denied = false, syncError = false) {
         notificationSyncFailed = false;
         btn.classList.add('denied');
         btn.classList.remove('enabled');
-        icon.textContent = '🔕';
+        btn.setAttribute?.('aria-pressed', 'false');
+        setNotificationIcon(icon, 'off');
         if (text) text.textContent = '通知ブロック中';
         btn.title = '通知がブロックされています';
         notificationsEnabled = false;
@@ -152,7 +148,8 @@ function updateNotificationUI(enabled, denied = false, syncError = false) {
         notificationSyncFailed = true;
         btn.classList.add('denied');
         btn.classList.remove('enabled');
-        icon.textContent = '⚠️';
+        btn.setAttribute?.('aria-pressed', 'false');
+        setNotificationIcon(icon, 'warn');
         if (text) text.textContent = '通知再登録が必要';
         btn.title = '通知サーバーとの同期に失敗しました。押して再登録してください';
         notificationsEnabled = false;
@@ -160,28 +157,29 @@ function updateNotificationUI(enabled, denied = false, syncError = false) {
         notificationSyncFailed = false;
         btn.classList.add('enabled');
         btn.classList.remove('denied');
-        icon.textContent = '🔔';
+        btn.setAttribute?.('aria-pressed', 'true');
+        setNotificationIcon(icon, 'on');
         if (text) text.textContent = '通知ON';
         btn.title = '通知をオフにする';
         notificationsEnabled = true;
     } else {
         notificationSyncFailed = false;
         btn.classList.remove('enabled', 'denied');
-        icon.textContent = '🔕';
+        btn.setAttribute?.('aria-pressed', 'false');
+        setNotificationIcon(icon, 'off');
         if (text) text.textContent = '通知OFF';
         btn.title = '通知をオンにする';
         notificationsEnabled = false;
     }
-    localStorage.setItem('notifications', String(notificationsEnabled));
+    try { localStorage.setItem('notifications', String(notificationsEnabled)); } catch (e) {}
 }
 
-// Check notification state on page load
 async function initNotificationState() {
+    const btn = document.getElementById('notificationToggle');
     if (!('Notification' in window) || !('serviceWorker' in navigator)) {
-        document.getElementById('notificationToggle').style.display = 'none';
+        if (btn) btn.style.display = 'none';
         return;
     }
-
     if (Notification.permission === 'denied') {
         updateNotificationUI(false, true);
         return;
@@ -191,7 +189,6 @@ async function initNotificationState() {
         const registration = await navigator.serviceWorker.ready;
         const subscription = await registration.pushManager.getSubscription();
         if (subscription) {
-            // Worker再配置やKV消失後も、ページ表示時にサーバー側購読を復元する。
             await syncPushSubscription(subscription);
             updateNotificationUI(true);
         } else {
@@ -203,7 +200,6 @@ async function initNotificationState() {
     }
 }
 
-// Helper: Convert VAPID key
 function urlBase64ToUint8Array(base64String) {
     const padding = '='.repeat((4 - base64String.length % 4) % 4);
     const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -215,9 +211,10 @@ function urlBase64ToUint8Array(base64String) {
     return outputArray;
 }
 
-// Initialize notification state after page load
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initNotificationState);
-} else {
-    initNotificationState();
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initNotificationState);
+    } else {
+        initNotificationState();
+    }
 }

@@ -166,23 +166,62 @@ def fetch_moon_data():
     return result
 
 
+SUBSTANTIVE_FIELDS = (
+    "date",
+    "moonrise",
+    "moonset",
+    "moon_age",
+    "illumination",
+    "moonrise_direction",
+    "moonset_direction",
+    "moonset_is_tomorrow",
+    "moonrise_is_yesterday",
+    "error",
+)
+
+
+def _has_substantive_change(existing: dict, new_data: dict) -> bool:
+    """更新時刻以外の実質データに変化があるか判定する。"""
+    if not isinstance(existing, dict):
+        return True
+    for key in SUBSTANTIVE_FIELDS:
+        if existing.get(key) != new_data.get(key):
+            return True
+    return False
+
+
 def main():
     print("[Moon] Fetching moon data from Ohakonbanchi API...")
     print(f"[Moon] Using JST: {datetime.now(JST).strftime('%Y-%m-%d %H:%M:%S')}")
-    
+
     data = fetch_moon_data()
-    
+
+    existing_data = None
+    try:
+        with open("moon_data.json", "r", encoding="utf-8") as f:
+            existing_data = json.load(f)
+    except Exception:
+        existing_data = None
+
+    if data.get("error") and existing_data and not existing_data.get("error"):
+        print(f"[WARN] Fetch error ({data['error']}); keeping previous valid moon_data.json")
+        return
+
+    if existing_data is not None and not _has_substantive_change(existing_data, data):
+        print("[SKIP] Moon data unchanged; skipping file write to avoid noisy commits")
+        return
+
     # JSONファイルに保存
     with open("moon_data.json", "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
-    
+
     print(f"[OK] Moon data saved:")
     print(f"     Date: {data.get('date')}")
     print(f"     Moonrise: {data.get('moonrise')} ({data.get('moonrise_direction', '?')})")
     print(f"     Moonset: {data.get('moonset')} ({data.get('moonset_direction', '?')})")
     print(f"     Moon Age: {data.get('moon_age')}")
     print(f"     Illumination: {data.get('illumination', '?')}%")
-    
+
     if data.get("error"):
         print(f"[WARN] Errors: {data['error']}")
 

@@ -20,6 +20,10 @@ function commentOptionalNumber(value) {
 }
 
 function calculateCommentDewPoint(temp, humidity) {
+    if (typeof calculateDewPointC === 'function') {
+        const dp = calculateDewPointC(temp, humidity);
+        if (dp !== null) return dp;
+    }
     const rh = commentClamp(commentNumber(humidity, 0), 1, 100);
     const a = 17.625;
     const b = 243.04;

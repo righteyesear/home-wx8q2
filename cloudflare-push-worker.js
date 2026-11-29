@@ -809,22 +809,47 @@ export default {
     },
 
     calculateMoonAge(date) {
-        let y = date.getFullYear();
-        let m = date.getMonth() + 1;
-        const d = date.getDate()
-            + (date.getHours() + date.getMinutes() / 60) / 24;
-        if (m <= 2) {
-            y -= 1;
-            m += 12;
-        }
-        const century = Math.floor(y / 100);
-        const gregorianCorrection = 2 - century + Math.floor(century / 4);
-        const jd = Math.floor(365.25 * (y + 4716))
-            + Math.floor(30.6001 * (m + 1))
-            + d
-            + gregorianCorrection
-            - 1524.5;
-        return ((jd - 2451550.1) % 29.53058867 + 29.53058867) % 29.53058867;
+        // JSTの日時フィールドをUTCエポックへ変換し、Meeus Ch.47 の太陽・月離角（楕円摂動補正付き）で月齢を算出
+        const utcMs = Date.UTC(
+            date.getFullYear(),
+            date.getMonth(),
+            date.getDate(),
+            date.getHours() - 9,
+            date.getMinutes()
+        );
+        // TT = UTC + 約69秒（2020年代のΔT）
+        const jd = 2440587.5 + (utcMs + 69000) / 86400000;
+        const T = (jd - 2451545.0) / 36525;
+        const rad = Math.PI / 180;
+        const D = 297.8501921 + 445267.1114034 * T;
+        const M = 357.5291092 + 35999.0502909 * T;
+        const Mp = 134.9633964 + 477198.8675055 * T;
+        const F = 93.2720950 + 483202.0175233 * T;
+        // 光行差 (+0.00569°) と太陽中心差の永年変化を含めた真離角
+        const sunCenter = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M * rad)
+            + (0.019993 - 0.000101 * T) * Math.sin(2 * M * rad)
+            + 0.000289 * Math.sin(3 * M * rad);
+        const elongation = D
+            + 6.288774 * Math.sin(Mp * rad)
+            + 1.274027 * Math.sin((2 * D - Mp) * rad)
+            + 0.658314 * Math.sin(2 * D * rad)
+            + 0.213618 * Math.sin(2 * Mp * rad)
+            - 0.185116 * Math.sin(M * rad)
+            - 0.114332 * Math.sin(2 * F * rad)
+            + 0.058793 * Math.sin((2 * D - 2 * Mp) * rad)
+            + 0.057066 * Math.sin((2 * D - M - Mp) * rad)
+            + 0.053322 * Math.sin((2 * D + Mp) * rad)
+            + 0.045758 * Math.sin((2 * D - M) * rad)
+            + 0.040923 * Math.sin((M - Mp) * rad)
+            - 0.034720 * Math.sin(D * rad)
+            - 0.030383 * Math.sin((M + Mp) * rad)
+            - sunCenter
+            + 0.00569;
+        const synodicMonth = 29.53058867;
+        const phaseDeg = ((elongation % 360) + 360) % 360;
+        const age = (phaseDeg / 360) * synodicMonth;
+        // 朔（新月）前後数分の高次摂動誤差で 29.529 へ回り込むのを防ぎ 0.0 に丸める
+        return age > synodicMonth - 0.01 ? 0 : age;
     },
 
     // SummaryシートのCSVからセンサー異常（0.0°C / 0.0%）を除外して現在気温を抽出
@@ -853,15 +878,16 @@ export default {
     },
 
     // 極端な気温通知（家の外気温計から取得）- 2段階KV管理
-    async checkExtremeTemperature(env) {
+    async checkExtremeTemperature(env, prefetchedSummaryCsv = null) {
         try {
-            // Google Spreadsheetsから最新の気温データ取得
-            const response = await fetch(
-                `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=Summary`
-            );
-            if (!response.ok) return null;
-
-            const csv = await response.text();
+            let csv = prefetchedSummaryCsv;
+            if (csv === null) {
+                const response = await fetch(
+                    `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=Summary`
+                );
+                if (!response.ok) return null;
+                csv = await response.text();
+            }
             const currentTemp = this.parseValidSummaryTemp(csv);
 
             if (currentTemp === null) {
@@ -967,15 +993,17 @@ export default {
     },
 
     // 今の気温 vs 昨日の最高/最低チェック（リアルタイム）
-    async checkTemperatureChange(env) {
+    async checkTemperatureChange(env, prefetchedSummaryCsv = null) {
         try {
-            // 1. 現在の気温を取得（Summaryシート）
-            const summaryResp = await fetch(
-                `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=Summary`
-            );
-            if (!summaryResp.ok) return null;
-
-            const summaryCSV = await summaryResp.text();
+            // 1. 現在の気温を取得（Summaryシート: 呼び出し元から共有されていれば再利用）
+            let summaryCSV = prefetchedSummaryCsv;
+            if (summaryCSV === null) {
+                const summaryResp = await fetch(
+                    `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=Summary`
+                );
+                if (!summaryResp.ok) return null;
+                summaryCSV = await summaryResp.text();
+            }
             const currentTemp = this.parseValidSummaryTemp(summaryCSV);
 
             if (currentTemp === null) {
@@ -983,7 +1011,7 @@ export default {
                 return null;
             }
 
-            // 2. 昨日の最高/最低を取得（Dailyシート）
+            // 2. 昨日の最高/最低を取得（Dailyシート: 空セルや(0.0, 0.0)異常行を安全に除外）
             const dailyResp = await fetch(
                 `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=Daily`
             );
@@ -991,19 +1019,21 @@ export default {
 
             const dailyCSV = await dailyResp.text();
             const dailyRows = dailyCSV.split('\n').slice(1).filter(r => r.trim());
-            if (dailyRows.length < 1) return null;
+            const validDays = [];
+            for (const row of dailyRows) {
+                const cols = row.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+                if (cols.length < 3) continue;
+                const high = parseFloat(cols[1]);
+                const low = parseFloat(cols[2]);
+                if (!Number.isFinite(high) || !Number.isFinite(low)) continue;
+                if (high === 0 && low === 0) continue;
+                validDays.push({ high, low });
+            }
+            if (validDays.length < 2) return null;
 
-            // 昨日のデータ（最新から2番目）
-            const yesterdayRow = dailyRows[dailyRows.length - 2];
-            if (!yesterdayRow) return null;
-
-            const dailyCols = yesterdayRow.match(/(".*?"|[^,]+)/g) || [];
-            const parsedHigh = parseFloat(dailyCols[1]?.trim().replace(/"/g, ''));
-            const parsedLow = parseFloat(dailyCols[2]?.trim().replace(/"/g, ''));
-            const yesterdayHigh = !isNaN(parsedHigh) ? parsedHigh : null;
-            const yesterdayLow = !isNaN(parsedLow) ? parsedLow : null;
-
-            if (yesterdayHigh === null || yesterdayLow === null) return null;
+            const yesterday = validDays[validDays.length - 2];
+            const yesterdayHigh = yesterday.high;
+            const yesterdayLow = yesterday.low;
 
             // 3. 比較して通知
             const highDiff = currentTemp - yesterdayHigh;
@@ -1443,19 +1473,31 @@ export default {
         }
 
         // ================================================================
-        // 15分ごとのチェック（気温系）- 夜間はスキップ
+        // 15分ごとのチェック（気温系）- 夜間はスキップ、Summary CSVを1回だけ取得して共有
         // ================================================================
         if (minute % 15 === 0 && !isNightSilent) {
+            let sharedSummaryCsv = null;
+            try {
+                const summaryResp = await fetch(
+                    `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=Summary`
+                );
+                if (summaryResp.ok) {
+                    sharedSummaryCsv = await summaryResp.text();
+                }
+            } catch (e) {
+                console.error('[Cron] Shared Summary CSV fetch error:', e.message);
+            }
+
             const tempChecks = [
-                this.checkExtremeTemperature(env).catch(e => {
+                this.checkExtremeTemperature(env, sharedSummaryCsv).catch(e => {
                     console.error('[Cron] Extreme temp check error:', e.message);
                     return null;
                 }),
-                this.checkTemperatureChange(env).catch(e => {
+                this.checkTemperatureChange(env, sharedSummaryCsv).catch(e => {
                     console.error('[Cron] Temp change check error:', e.message);
                     return null;
                 }),
-                this.checkRapidTempChange(env).catch(e => {
+                this.checkRapidTempChange(env, sharedSummaryCsv).catch(e => {
                     console.error('[Cron] Rapid temp change error:', e.message);
                     return null;
                 })
@@ -1550,7 +1592,7 @@ export default {
                         .filter(alert => alert.level >= 3)
                         .map(alert => alert.name);
                     if (activeWarnings.length > 0) {
-                        summaryParts.push(`⚠️ ${activeWarnings.join('・')}警報発令中`);
+                        summaryParts.push(`⚠️ ${activeWarnings.join('・')}発令中`);
                     }
                 }
             } catch (e) {
@@ -1757,14 +1799,16 @@ export default {
     },
 
     // ③ 急な気温変化通知（15分で±5℃以上）
-    async checkRapidTempChange(env) {
+    async checkRapidTempChange(env, prefetchedSummaryCsv = null) {
         try {
-            const resp = await fetch(
-                `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=Summary`
-            );
-            if (!resp.ok) return null;
-
-            const csv = await resp.text();
+            let csv = prefetchedSummaryCsv;
+            if (csv === null) {
+                const resp = await fetch(
+                    `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=Summary`
+                );
+                if (!resp.ok) return null;
+                csv = await resp.text();
+            }
             const currentTemp = this.parseValidSummaryTemp(csv);
             if (currentTemp === null) return null;
 

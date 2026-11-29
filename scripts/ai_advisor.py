@@ -1016,6 +1016,22 @@ def fetch_weather_forecast() -> Dict[str, Any]:
     return result
 
 
+def _parse_iso_jst(raw_value: Any) -> Optional[datetime]:
+    """ISO 8601 形式の日時文字列を JST の aware datetime に変換する。"""
+    text = str(raw_value or '').strip()
+    if not text:
+        return None
+    if text.endswith('Z'):
+        text = text[:-1] + '+00:00'
+    try:
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        return parsed.replace(tzinfo=JST)
+    return parsed.astimezone(JST)
+
+
 def fetch_jma_forecast() -> Dict[str, Any]:
     """気象庁の府県予報から東京地方の天気と6時間降水確率を取得する。"""
     result = {
@@ -1036,8 +1052,12 @@ def fetch_jma_forecast() -> Dict[str, Any]:
         if not isinstance(payload, list) or not payload:
             raise ValueError('Unexpected JMA forecast response schema')
 
+        now_jst = datetime.now(JST)
         report = payload[0]
         result['report_datetime'] = report.get('reportDatetime')
+        all_pop_periods: List[Dict[str, Any]] = []
+        active_pop_periods: List[Dict[str, Any]] = []
+
         for series in report.get('timeSeries') or []:
             area = next(
                 (
@@ -1051,12 +1071,25 @@ def fetch_jma_forecast() -> Dict[str, Any]:
                 continue
 
             time_defines = series.get('timeDefines') or []
-            if area.get('weathers') and not result['weather']:
+            weathers = area.get('weathers') or []
+            if weathers and not result['weather']:
+                # 現在時刻に最も近い対象日（timeDefine <= now_jst の最新）を優先選択
+                selected_idx = 0
+                for idx, td in enumerate(time_defines):
+                    if idx >= len(weathers):
+                        break
+                    td_dt = _parse_iso_jst(td)
+                    if td_dt is not None and td_dt <= now_jst:
+                        selected_idx = idx
                 result['weather'] = ' '.join(
-                    str(area['weathers'][0]).replace('　', ' ').split()
+                    str(weathers[selected_idx]).replace('　', ' ').split()
                 )
                 weather_codes = area.get('weatherCodes') or []
-                result['weather_code'] = weather_codes[0] if weather_codes else None
+                result['weather_code'] = (
+                    weather_codes[selected_idx]
+                    if selected_idx < len(weather_codes)
+                    else (weather_codes[0] if weather_codes else None)
+                )
 
             for index, probability in enumerate(area.get('pops') or []):
                 try:
@@ -1064,20 +1097,32 @@ def fetch_jma_forecast() -> Dict[str, Any]:
                 except (TypeError, ValueError):
                     continue
                 if index < len(time_defines):
-                    result['precipitation_probability_periods'].append({
-                        'start': time_defines[index],
+                    start_str = time_defines[index]
+                    entry = {
+                        'start': start_str,
                         'hours': 6,
                         'percent': probability_value,
-                    })
+                    }
+                    all_pop_periods.append(entry)
+                    start_dt = _parse_iso_jst(start_str)
+                    if start_dt is None or (start_dt + timedelta(hours=6)) > now_jst:
+                        active_pop_periods.append(entry)
 
-        result['precipitation_probability_periods'] = (
-            result['precipitation_probability_periods'][:4]
-        )
+        chosen_pops = active_pop_periods if active_pop_periods else all_pop_periods
+        result['precipitation_probability_periods'] = chosen_pops[:4]
         if not result['weather'] and not result['precipitation_probability_periods']:
             raise ValueError('Tokyo forecast area was not found')
     except Exception as exc:
         result['error'] = str(exc)
     return result
+
+
+def _alert_timestamp_sort_key(raw_ts: str) -> Tuple[int, float, str]:
+    """ISO日時をタイムゾーン差に強い数値比較キーへ変換する。"""
+    parsed = _parse_iso_jst(raw_ts)
+    if parsed is not None:
+        return (1, parsed.timestamp(), raw_ts)
+    return (0, 0.0, raw_ts)
 
 
 def normalize_jma_alerts(data: Any, area_code: str = AREA_CODE) -> Dict[str, Any]:
@@ -1117,8 +1162,9 @@ def normalize_jma_alerts(data: Any, area_code: str = AREA_CODE) -> Dict[str, Any
                     or report.get('controlDatetime')
                     or ''
                 )
+                timestamp_key = _alert_timestamp_sort_key(timestamp)
                 previous = latest_by_id.get(alert_id)
-                if previous and str(previous.get('timestamp') or '') > timestamp:
+                if previous and previous.get('timestamp_key', (0, 0.0, '')) > timestamp_key:
                     continue
 
                 if status not in JMA_ACTIVE_STATUSES:
@@ -1132,6 +1178,7 @@ def normalize_jma_alerts(data: Any, area_code: str = AREA_CODE) -> Dict[str, Any
                     latest_by_id[alert_id] = {
                         'active': False,
                         'timestamp': timestamp,
+                        'timestamp_key': timestamp_key,
                     }
                     continue
 
@@ -1152,6 +1199,7 @@ def normalize_jma_alerts(data: Any, area_code: str = AREA_CODE) -> Dict[str, Any
                 latest_by_id[alert_id] = {
                     'active': True,
                     'timestamp': timestamp,
+                    'timestamp_key': timestamp_key,
                     'alert': alert_info,
                 }
 

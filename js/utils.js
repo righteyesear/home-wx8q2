@@ -1,18 +1,24 @@
 // =====================================================
-// utils.js - ユーティリティ関数
+// utils.js - テーマ・表示モード・CSV/日時パース・共通計算
 // =====================================================
-// 修正時: テーマ切替、天気エフェクト、CSVパース処理など
-//
-// 依存: config.js (themeSetting, weatherData, charts)
 
-// Theme toggle: light <-> dark (auto mode removed)
+function showAppToast(message, durationMs = 3600) {
+    if (typeof document === 'undefined') return false;
+    const toast = document.getElementById('appToast');
+    if (!toast) return false;
+    toast.textContent = String(message || '');
+    toast.classList.add('is-visible');
+    clearTimeout(showAppToast._timer);
+    showAppToast._timer = setTimeout(() => {
+        toast.classList.remove('is-visible');
+    }, durationMs);
+    return true;
+}
+
+// Theme toggle: light <-> dark
 function toggleTheme() {
-    // Auto mode is commented out - only light/dark available
-    // const modes = ['auto', 'light', 'dark'];
-    const modes = ['light', 'dark'];
     const currentTheme = typeof themeSetting !== 'undefined' ? themeSetting : 'dark';
-    const idx = modes.indexOf(currentTheme);
-    themeSetting = modes[(idx + 1) % modes.length];
+    themeSetting = currentTheme === 'light' ? 'dark' : 'light';
     try {
         if (typeof localStorage !== 'undefined') {
             localStorage.setItem('theme', themeSetting);
@@ -21,7 +27,6 @@ function toggleTheme() {
     applyTheme();
 }
 
-// Apply theme based on setting
 function applyTheme() {
     let isLight = false;
     const currentTheme = typeof themeSetting !== 'undefined' ? themeSetting : 'dark';
@@ -31,7 +36,6 @@ function applyTheme() {
     } else if (currentTheme === 'dark') {
         isLight = false;
     } else {
-        // Fallback to dark if auto was previously saved
         themeSetting = 'dark';
         try {
             if (typeof localStorage !== 'undefined') {
@@ -45,11 +49,10 @@ function applyTheme() {
 
     document.documentElement?.classList?.toggle('light-mode', isLight);
 
-    // Update button text - SVG icons
     const iconEl = document.getElementById('themeIcon');
     const textEl = document.getElementById('themeText');
 
-    if (currentTheme === 'light') {
+    if (isLight) {
         if (iconEl) {
             iconEl.setAttribute?.('aria-hidden', 'true');
             iconEl.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
@@ -63,24 +66,26 @@ function applyTheme() {
         if (textEl) textEl.textContent = 'ダーク';
     }
 
-    // Sync color-scheme and theme-color metadata
     document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', isLight ? 'light' : 'dark');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isLight ? '#edf1f5' : '#08111f');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isLight ? '#f1f5f9' : '#080f1a');
 
-    // Resize charts after theme change (fixes disappearing charts)
-    if (typeof charts !== 'undefined' && charts && typeof setTimeout === 'function') {
+    // Sync active Chart.js instances & precipitation chart colors immediately
+    if (typeof refreshChartsTheme === 'function') {
+        refreshChartsTheme();
+    } else if (typeof charts !== 'undefined' && charts && typeof setTimeout === 'function') {
         setTimeout(() => {
             Object.values(charts).forEach(chart => {
-                if (chart && typeof chart.resize === 'function') {
-                    chart.resize();
-                }
+                if (chart && typeof chart.resize === 'function') chart.resize();
             });
-        }, 100);
+        }, 60);
+    }
+    if (typeof refreshPrecipChartTheme === 'function') {
+        refreshPrecipChartTheme();
     }
 }
 
 // =====================================================
-// View Mode toggle: Normal <-> Simple
+// View Mode toggle: Normal <-> Compact (Simple)
 // =====================================================
 function toggleViewMode() {
     if (typeof document === 'undefined' || !document.body) return;
@@ -92,28 +97,27 @@ function toggleViewMode() {
     } catch (e) {}
     updateModeUI(isSimple);
 
-    // Resize charts after mode change
     if (typeof charts !== 'undefined' && charts && typeof setTimeout === 'function') {
         setTimeout(() => {
             Object.values(charts).forEach(chart => {
-                if (chart && typeof chart.resize === 'function') {
-                    chart.resize();
-                }
+                if (chart && typeof chart.resize === 'function') chart.resize();
             });
-        }, 100);
+        }, 60);
     }
 }
 
 function updateModeUI(isSimple) {
     if (typeof document === 'undefined') return;
+    const btn = document.getElementById('modeToggle');
     const iconEl = document.getElementById('modeIcon');
     const textEl = document.getElementById('modeText');
+    if (btn) btn.setAttribute('aria-pressed', String(Boolean(isSimple)));
 
     if (isSimple) {
         if (iconEl) {
             iconEl.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/></svg>';
         }
-        if (textEl) textEl.textContent = 'シンプル';
+        if (textEl) textEl.textContent = 'コンパクト';
     } else {
         if (iconEl) {
             iconEl.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>';
@@ -130,13 +134,11 @@ function initViewMode() {
             savedMode = localStorage.getItem('viewMode') || 'normal';
         }
     } catch (e) {}
-    if (savedMode === 'simple') {
-        document.body.classList.add('simple-mode');
-        updateModeUI(true);
-    }
+    const isSimple = savedMode === 'simple';
+    document.body.classList.toggle('simple-mode', isSimple);
+    updateModeUI(isSimple);
 }
 
-// Initialize theme, view mode, and cross-tab theme sync on load
 if (typeof document !== 'undefined') {
     applyTheme();
     initViewMode();
@@ -158,202 +160,136 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
     });
 }
 
-// Weather effects control based on weather code
-let lightningInterval = null;
-function updateWeatherEffects() {
-    if (!weatherData) return;
+// =====================================================
+// 共通 気象・日時ユーティリティ（Safari/WebKit完全互換）
+// =====================================================
 
-    const code = weatherData.weatherCode || 0;
-    const effectRain = document.getElementById('effectRain');
-    const effectRainBack = document.getElementById('effectRainBack');
-    const effectSnow = document.getElementById('effectSnow');
-    const effectClouds = document.getElementById('effectClouds');
-    const effectStars = document.getElementById('effectStars');
-    const weatherContainer = document.getElementById('weatherEffectsContainer');
-    const lightningFlash = document.getElementById('lightningFlash');
+function calculateDewPointC(temp, humidity) {
+    const t = Number(temp);
+    const rh = Math.max(1, Math.min(100, Number(humidity) || 0));
+    if (!Number.isFinite(t)) return null;
+    const a = 17.625;
+    const b = 243.04;
+    const gamma = Math.log(rh / 100) + (a * t) / (b + t);
+    return (b * gamma) / (a - gamma);
+}
 
-    if (!effectRain || !weatherContainer) return;
+function getJstNowParts(now = new Date()) {
+    const parts = Object.fromEntries(
+        new Intl.DateTimeFormat('en-US', {
+            timeZone: 'Asia/Tokyo',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hourCycle: 'h23'
+        }).formatToParts(now).map(p => [p.type, Number(p.value)])
+    );
+    return {
+        year: parts.year,
+        month: parts.month,
+        day: parts.day,
+        hour: parts.hour,
+        minute: parts.minute,
+        dateKey: `${parts.year}-${String(parts.month).padStart(2, '0')}-${String(parts.day).padStart(2, '0')}`
+    };
+}
 
-    // Reset all effects
-    effectRain.classList.remove('active', 'heavy');
-    effectRainBack?.classList.remove('active');
-    effectSnow?.classList.remove('active');
-    effectClouds?.classList.remove('active');
-    effectStars?.classList.remove('active');
-    weatherContainer.classList.remove('rainy');
+/**
+ * Google Sheets CSV / ISO / YYYY/MM/DD H:mm:ss を全ブラウザ（iOS Safari含む）で安全にJST Date化
+ */
+function parseFlexibleJstDate(raw) {
+    const text = String(raw || '').trim().replace(/^"|"$/g, '');
+    if (!text) return null;
 
-    // Clear lightning interval
-    if (lightningInterval) {
-        clearInterval(lightningInterval);
-        lightningInterval = null;
+    // YYYY-MM-DD[ T]H:mm[:ss] or YYYY/MM/DD[ T]H:mm[:ss]
+    const dtMatch = text.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?(.*)$/);
+    if (dtMatch) {
+        const [, y, m, d, hh = '00', mm = '00', ss = '00', tzRest = ''] = dtMatch;
+        const isoBase = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}T${hh.padStart(2, '0')}:${mm}:${ss}`;
+        const hasTz = /[Zz]|[+-]\d{2}:?\d{2}$/.test(tzRest.trim());
+        const parsed = new Date(hasTz ? `${isoBase}${tzRest.trim()}` : `${isoBase}+09:00`);
+        return Number.isFinite(parsed.getTime()) ? parsed : null;
     }
 
-    // Determine weather type from WMO code
-    // 0: Clear, 1-3: Cloudy, 45-48: Fog, 51-57: Drizzle, 61-67: Rain, 71-77: Snow, 80-82: Showers, 85-86: Snow showers, 95-99: Thunderstorm
+    const fallback = new Date(text);
+    return Number.isFinite(fallback.getTime()) ? fallback : null;
+}
 
-    const isNight = (() => {
-        if (weatherData.sunrise && weatherData.sunset) {
-            const now = new Date();
-            return now < new Date(weatherData.sunrise) || now >= new Date(weatherData.sunset);
-        }
-        const hour = new Date().getHours();
-        return hour < 6 || hour >= 18;
-    })();
-
-    if (code >= 95) {
-        // Thunderstorm - heavy rain + lightning
-        effectRain.classList.add('active', 'heavy');
-        effectRainBack?.classList.add('active');
-        weatherContainer.classList.add('rainy');
-        effectRain.style.opacity = '0.8';
-
-        // Random lightning flashes
-        lightningInterval = setInterval(() => {
-            if (Math.random() < 0.4) {
-                lightningFlash?.classList.add('active');
-                setTimeout(() => lightningFlash?.classList.remove('active'), 300);
+function splitCsvRow(line) {
+    const cols = [];
+    let current = '';
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+                current += '"';
+                i++;
+            } else {
+                inQuotes = !inQuotes;
             }
-        }, 3000 + Math.random() * 4000);
-
-    } else if (code >= 80 && code < 95) {
-        // Heavy rain showers
-        effectRain.classList.add('active', 'heavy');
-        effectRainBack?.classList.add('active');
-        weatherContainer.classList.add('rainy');
-        effectRain.style.opacity = '0.7';
-
-    } else if (code >= 61 && code < 80) {
-        // Rain
-        const isHeavy = code >= 65;
-        effectRain.classList.add('active');
-        if (isHeavy) effectRain.classList.add('heavy');
-        effectRainBack?.classList.add('active');
-        weatherContainer.classList.add('rainy');
-        effectRain.style.opacity = isHeavy ? '0.6' : '0.4';
-
-    } else if (code >= 51 && code < 61) {
-        // Drizzle - light rain
-        effectRain.classList.add('active');
-        effectRainBack?.classList.add('active');
-        weatherContainer.classList.add('rainy');
-        effectRain.style.opacity = '0.3';
-
-    } else if (code >= 71 && code < 78 || code >= 85 && code < 87) {
-        // Snow
-        effectSnow?.classList.add('active');
-        effectSnow.style.opacity = code >= 75 ? '0.8' : '0.5';
-
-    } else if (code >= 45 && code < 49) {
-        // Fog
-        effectClouds?.classList.add('active');
-        effectClouds.style.opacity = '0.4';
-
-    } else if (code >= 1 && code <= 3) {
-        // Cloudy - subtle clouds
-        effectClouds?.classList.add('active');
-        effectClouds.style.opacity = '0.2';
-
-    } else if (code === 0 && isNight) {
-        // Clear night - show stars
-        effectStars?.classList.add('active');
-        effectStars.style.opacity = '0.6';
+        } else if (ch === ',' && !inQuotes) {
+            cols.push(current.trim());
+            current = '';
+        } else {
+            current += ch;
+        }
     }
+    cols.push(current.trim());
+    return cols;
 }
 
 // =====================================================
-// CSV パース関数
+// CSV パース関数（異常値 0.0/0.0 はコピー水増しせず除外）
 // =====================================================
 
 function parseSummaryCSV(csv) {
-    const lines = csv.trim().split(/\r?\n/);
+    const lines = String(csv || '').trim().split(/\r?\n/);
     const summary = {};
     for (const line of lines) {
-        const [label, value] = line.split(',').map(v => v.replace(/"/g, '').trim());
+        const [label = '', value = ''] = splitCsvRow(line);
         if (label.includes('今日の最高')) summary.todayHigh = parseFloat(value);
         else if (label.includes('今日の最低')) summary.todayLow = parseFloat(value);
         else if (label.includes('年間最高')) summary.yearHigh = parseFloat(value);
         else if (label.includes('年間最低')) summary.yearLow = parseFloat(value);
         else if (label.includes('現在の気温')) summary.currentTemp = parseFloat(value);
         else if (label.includes('現在の湿度')) summary.currentHumidity = parseFloat(value);
-        else if (label.includes('データ件数')) summary.dataCount = parseInt(value);
+        else if (label.includes('データ件数')) summary.dataCount = parseInt(value, 10);
     }
     return summary;
 }
 
 function parseDailyCSV(csv) {
-    const records = csv.trim().split(/\r?\n/).slice(1).map(line => {
-        const [dateStr, max, min] = line.split(',').map(v => v.replace(/"/g, ''));
-        const d = new Date(dateStr);
-        return !isNaN(d) && !isNaN(parseFloat(max)) ? { date: d, max: parseFloat(max), min: parseFloat(min) } : null;
+    return String(csv || '').trim().split(/\r?\n/).slice(1).map(line => {
+        const [dateStr, maxStr, minStr] = splitCsvRow(line);
+        const d = parseFlexibleJstDate(dateStr);
+        const max = parseFloat(maxStr);
+        const min = parseFloat(minStr);
+        if (!d || !Number.isFinite(max) || !Number.isFinite(min)) return null;
+        if (max === 0.0 && min === 0.0) return null;
+        return { date: d, max, min };
     }).filter(Boolean).sort((a, b) => a.date - b.date);
-
-    // 最高0.0かつ最低0.0をセンサーバグ（異常値）とし、前後の正常なデータで補完
-    for (let i = 0; i < records.length; i++) {
-        if (records[i].max === 0.0 && records[i].min === 0.0) {
-            let foundNormal = false;
-            // 1. 直前の正常な日から補完
-            for (let j = i - 1; j >= 0; j--) {
-                if (!(records[j].max === 0.0 && records[j].min === 0.0)) {
-                    records[i].max = records[j].max;
-                    records[i].min = records[j].min;
-                    foundNormal = true;
-                    break;
-                }
-            }
-            // 2. なければ直後の正常な日から補完
-            if (!foundNormal) {
-                for (let j = i + 1; j < records.length; j++) {
-                    if (!(records[j].max === 0.0 && records[j].min === 0.0)) {
-                        records[i].max = records[j].max;
-                        records[i].min = records[j].min;
-                        foundNormal = true;
-                        break;
-                    }
-                }
-            }
-        }
-    }
-    return records;
 }
 
 function parseRecentCSV(csv) {
-    const records = csv.trim().split(/\r?\n/).slice(1).map(line => {
-        let [dateStr, temp, humidity] = line.split(',').map(v => v.replace(/"/g, ''));
-        dateStr = dateStr.replace(/ (\d):/, ' 0$1:');
-        const d = new Date(dateStr.replace(' ', 'T'));
-        return !isNaN(d) && !isNaN(parseFloat(temp)) ? { date: d, temperature: parseFloat(temp), humidity: parseFloat(humidity) } : null;
+    return String(csv || '').trim().split(/\r?\n/).slice(1).map(line => {
+        const [dateStr, tempStr, humStr] = splitCsvRow(line);
+        const d = parseFlexibleJstDate(dateStr);
+        const temperature = parseFloat(tempStr);
+        const humidity = parseFloat(humStr);
+        if (!d || !Number.isFinite(temperature)) return null;
+        if (temperature === 0.0 && humidity === 0.0) return null;
+        return {
+            date: d,
+            temperature,
+            humidity: Number.isFinite(humidity) ? humidity : null
+        };
     }).filter(Boolean).sort((a, b) => a.date - b.date);
-
-    // 気温0.0かつ湿度0.0をセンサーバグ（異常値）とし、前後の正常なデータで補完
-    for (let i = 0; i < records.length; i++) {
-        if (records[i].temperature === 0.0 && records[i].humidity === 0.0) {
-            let foundNormal = false;
-            // 1. 直前の正常値を探す
-            for (let j = i - 1; j >= 0; j--) {
-                if (!(records[j].temperature === 0.0 && records[j].humidity === 0.0)) {
-                    records[i].temperature = records[j].temperature;
-                    records[i].humidity = records[j].humidity;
-                    foundNormal = true;
-                    break;
-                }
-            }
-            // 2. なければ直後の正常値を探す
-            if (!foundNormal) {
-                for (let j = i + 1; j < records.length; j++) {
-                    if (!(records[j].temperature === 0.0 && records[j].humidity === 0.0)) {
-                        records[i].temperature = records[j].temperature;
-                        records[i].humidity = records[j].humidity;
-                        foundNormal = true;
-                        break;
-                    }
-                }
-            }
-        }
-    }
-    return records;
 }
 
-// Simple markdown to HTML converter
+// Simple markdown to HTML converter (Contract: must remain a top-level function declaration)
 function simpleMarkdownToHtml(text) {
     const escaped = String(text)
         .replace(/&/g, '&amp;')

@@ -702,7 +702,7 @@ def parse_gemini_analysis(text: str) -> Dict[str, str]:
     result = {}
     for key in VALID_ANALYSIS_KEYS:
         value = payload.get(key)
-        if not isinstance(value, str) or len(value.strip()) < 60:
+        if not isinstance(value, str) or len(value.strip()) < 75:
             raise ValueError(f"Gemini response is missing a sufficiently detailed {key}")
         result[key] = value.strip()
     return result

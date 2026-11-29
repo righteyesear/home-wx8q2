@@ -2,7 +2,7 @@
 // forecast.js - 気象庁の府県予報 + Yahoo短時間降水予報
 // =====================================================
 
-const FORECAST_AREA_CODE = '130010'; // 東京地方
+const FORECAST_AREA_CODE = '130010';
 const FORECAST_MAX_PERIODS = 3;
 
 function parseForecastDate(value) {
@@ -129,104 +129,17 @@ function sampleYahooForecast(payload) {
     };
 }
 
-function formatForecastUpdateTime(value) {
-    if (!(value instanceof Date) || !Number.isFinite(value.getTime())) return '--:--';
-    return value.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
-}
-
-function sourceFreshnessClass(date, staleMinutes) {
-    if (!(date instanceof Date) || !Number.isFinite(date.getTime())) return 'unavailable';
-    return Date.now() - date.getTime() > staleMinutes * 60 * 1000 ? 'stale' : 'fresh';
-}
-
-function renderForecastFreshness() {
-    const container = document.getElementById('forecastFreshness');
-    if (!container) return;
-    container.replaceChildren();
-
-    const sources = [
-        {
-            name: 'Yahoo',
-            date: yahooPrecipData?.updatedAt,
-            staleMinutes: 15
-        },
-        {
-            name: '気象庁',
-            date: jmaForecastData?.reportTime,
-            staleMinutes: 12 * 60
-        }
-    ];
-
-    sources.forEach(source => {
-        const badge = document.createElement('span');
-        const freshness = sourceFreshnessClass(source.date, source.staleMinutes);
-        badge.className = `freshness-badge ${freshness}`;
-        badge.textContent = `${source.name} ${formatForecastUpdateTime(source.date)}`;
-        container.appendChild(badge);
-    });
-}
-
-function revealForecastBrief() {
-    const section = document.getElementById('forecastBrief');
-    if (section) section.hidden = false;
-}
-
 function renderJmaForecast() {
-    if (!jmaForecastData) return;
-    revealForecastBrief();
-
-    const summary = document.getElementById('jmaWeatherSummary');
-    if (summary) {
-        summary.replaceChildren();
-        const emoji = document.createElement('span');
-        emoji.className = 'jma-weather-emoji';
-        emoji.textContent = jmaForecastData.weatherEmoji;
-        const text = document.createElement('span');
-        text.textContent = jmaForecastData.weatherText || '予報文を取得できませんでした';
-        summary.append(emoji, text);
-    }
-
-    const periods = document.getElementById('jmaPopPeriods');
-    if (periods) {
-        periods.replaceChildren();
-        jmaForecastData.periods.forEach(period => {
-            const item = document.createElement('div');
-            item.className = 'pop-period';
-            const label = document.createElement('span');
-            label.className = 'pop-period-label';
-            const endHour = period.end.getHours() === 0 ? 24 : period.end.getHours();
-            label.textContent = `${period.start.getHours()}–${endHour}時`;
-            const value = document.createElement('strong');
-            value.textContent = `${period.probability}%`;
-            item.append(label, value);
-            periods.appendChild(item);
-        });
-    }
-    renderForecastFreshness();
+    // Forecast brief panel is currently retired; skip DOM work when absent
+    const section = typeof document !== 'undefined' ? document.getElementById('forecastBrief') : null;
+    if (!section || !jmaForecastData) return;
+    section.hidden = false;
 }
 
 function renderYahooForecast() {
-    if (!yahooPrecipData) return;
-    revealForecastBrief();
-    const cells = document.getElementById('yahooNowcastCells');
-    if (!cells) return;
-    cells.replaceChildren();
-
-    yahooPrecipData.points.forEach(point => {
-        const cell = document.createElement('div');
-        cell.className = 'nowcast-cell';
-        const label = document.createElement('span');
-        label.className = 'nowcast-label';
-        label.textContent = point.minutes === 0 ? '現在' : `+${point.minutes}分`;
-        const value = document.createElement('strong');
-        value.className = point.rainfall > 0 ? 'is-rain' : '';
-        value.textContent = point.rainfall == null ? '--' : point.rainfall.toFixed(1);
-        const unit = document.createElement('small');
-        unit.textContent = 'mm/h';
-        cell.append(label, value, unit);
-        cells.appendChild(cell);
-    });
-    renderForecastFreshness();
+    const section = typeof document !== 'undefined' ? document.getElementById('forecastBrief') : null;
+    if (!section || !yahooPrecipData) return;
+    section.hidden = false;
 }
 
 function applyJmaForecastToWeatherData() {
@@ -237,21 +150,20 @@ function applyJmaForecastToWeatherData() {
     weatherData.precipProbabilitySource = 'jma';
 }
 
-async function loadJmaForecast() {
+async function loadJmaForecast(forceFresh = false) {
     try {
-        const cached = getFromCache('forecast');
+        const cached = forceFresh ? null : (typeof getFromCache === 'function' ? getFromCache('forecast') : null);
         const payload = cached || await fetch(JMA_FORECAST_URL).then(response => {
             if (!response.ok) throw new Error(`JMA forecast HTTP ${response.status}`);
             return response.json();
         });
-        if (!cached) setToCache('forecast', payload);
+        if (!cached && typeof setToCache === 'function') setToCache('forecast', payload);
         jmaForecastData = parseJmaForecastPayload(payload);
         applyJmaForecastToWeatherData();
         renderJmaForecast();
         if (weatherData && typeof updateUI === 'function') updateUI();
     } catch (error) {
         console.log('JMA forecast unavailable:', error.message);
-        renderForecastFreshness();
     }
 }
 

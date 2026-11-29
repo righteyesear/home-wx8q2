@@ -1,35 +1,14 @@
 // =====================================================
-// redesign.js - display-only enhancements
-// Existing weather fetching, calculations and element ids are untouched.
+// redesign.js - タブ・設定ポップオーバー・文字サイズ切替制御
 // =====================================================
+// DOM 順序は視覚順序と一致しているため、DOM 移動処理は不要。
 
 (function () {
-    const VIEW_CARD_IDS = {
-        recent: ['chart24h'],
-        week: ['chartWeek'],
-        long: ['chartMonthly', 'chartYearly'],
-        moon: ['moonCard']
+    const VIEW_PANEL_IDS = {
+        recent: 'panel-recent',
+        week: 'panel-week',
+        long: 'panel-long'
     };
-
-    const MAIN_ORDER_SELECTORS = [
-        '#pullRefreshIndicator',
-        '#alertBanner',
-        '#weatherHero',
-        '.main-stats',
-        '#greetingSection',
-        '#aiAdvisorSection',
-        '#forecastBrief',
-        '#precipitationCard',
-        '.history-intro',
-        '#chartsGrid',
-        '#reportLinkCard'
-    ];
-
-    const FOOTER_ORDER_SELECTORS = [
-        '.footer-stats',
-        '.footer-notification-area',
-        '.version-info'
-    ];
 
     function readStorage(key, fallback) {
         try {
@@ -47,59 +26,45 @@
         } catch (e) {}
     }
 
-    function hasCharts() {
-        return typeof charts !== 'undefined' && Boolean(charts) && Object.keys(charts).length > 0;
-    }
-
-    function resizeVisibleCharts() {
-        window.setTimeout(function () {
-            if (typeof charts === 'undefined' || !charts) return;
-            Object.values(charts).forEach(function (chart) {
-                if (chart && typeof chart.resize === 'function') chart.resize();
-            });
-        }, 60);
-    }
-
-    function scrollButtonIntoViewIfNeeded(button) {
-        if (!button || typeof button.scrollIntoView !== 'function') return;
-        const prefersReducedMotion = typeof window.matchMedia === 'function'
-            && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        button.scrollIntoView({
-            block: 'nearest',
-            inline: 'nearest',
-            behavior: prefersReducedMotion ? 'auto' : 'smooth'
+    function triggerVisibleChartsRender() {
+        window.requestAnimationFrame(function () {
+            if (typeof renderVisibleCharts === 'function') {
+                renderVisibleCharts();
+            } else if (typeof charts !== 'undefined' && charts) {
+                Object.values(charts).forEach(function (chart) {
+                    if (chart && typeof chart.resize === 'function') chart.resize();
+                });
+            }
         });
     }
 
     function selectChartView(view) {
-        const selected = VIEW_CARD_IDS[view] ? view : 'recent';
-        const visibleIds = new Set(VIEW_CARD_IDS[selected]);
+        // 旧バージョンで 'moon' を保存していたユーザーは 'recent' へ安全にフォールバック
+        const selected = VIEW_PANEL_IDS[view] ? view : 'recent';
+        const targetPanelId = VIEW_PANEL_IDS[selected];
 
-        document.querySelectorAll('#chartsGrid .chart-card').forEach(function (card) {
-            card.hidden = !visibleIds.has(card.dataset.chartId);
+        document.querySelectorAll('#chartsGrid > [role="tabpanel"]').forEach(function (panel) {
+            panel.hidden = panel.id !== targetPanelId;
         });
 
         document.querySelectorAll('.chart-view-btn').forEach(function (button) {
             const active = button.dataset.chartView === selected;
             button.classList.toggle('active', active);
-            button.setAttribute('aria-pressed', String(active));
+            button.setAttribute('aria-selected', String(active));
+            button.setAttribute('tabindex', active ? '0' : '-1');
         });
 
         writeStorage('chartView', selected);
-        resizeVisibleCharts();
+        triggerVisibleChartsRender();
     }
 
     function initChartViews() {
         const buttons = Array.from(document.querySelectorAll('.chart-view-btn'));
         if (!buttons.length) return;
-        const switcher = document.querySelector('.chart-view-switcher');
 
         buttons.forEach(function (button, index) {
             button.addEventListener('click', function () {
                 selectChartView(button.dataset.chartView);
-                if (switcher && switcher.scrollWidth > switcher.clientWidth) {
-                    scrollButtonIntoViewIfNeeded(button);
-                }
             });
 
             button.addEventListener('keydown', function (event) {
@@ -125,24 +90,11 @@
                 } catch (e) {
                     target.focus();
                 }
-                scrollButtonIntoViewIfNeeded(target);
                 selectChartView(target.dataset.chartView);
             });
         });
 
         selectChartView(readStorage('chartView', 'recent'));
-    }
-
-    function improveAccessibleLabels() {
-        const themeToggle = document.getElementById('themeToggle');
-        const fontSizeToggle = document.getElementById('fontSizeToggle');
-        const notificationToggle = document.getElementById('notificationToggle');
-        const modeToggle = document.getElementById('modeToggle');
-
-        if (themeToggle) themeToggle.setAttribute('aria-label', 'ライト・ダークテーマを切り替える');
-        if (fontSizeToggle) fontSizeToggle.setAttribute('aria-label', '文字サイズを切り替える');
-        if (notificationToggle) notificationToggle.setAttribute('aria-label', 'プッシュ通知を切り替える');
-        if (modeToggle) modeToggle.setAttribute('aria-label', '表示する情報量を切り替える');
     }
 
     function initFontSizeToggle() {
@@ -154,9 +106,11 @@
             const large = size === 'large';
             document.documentElement.classList.toggle('font-large', large);
             button.setAttribute('aria-pressed', String(large));
-            if (text) text.textContent = large ? '文字 大' : '文字';
+            if (text) text.textContent = large ? '大' : '標準';
             writeStorage('fontSize', large ? 'large' : 'standard');
-            if (hasCharts()) resizeVisibleCharts();
+            if (typeof refreshChartsTheme === 'function') refreshChartsTheme();
+            if (typeof refreshPrecipChartTheme === 'function') refreshPrecipChartTheme();
+            triggerVisibleChartsRender();
         }
 
         apply(readStorage('fontSize', 'standard'));
@@ -165,36 +119,69 @@
         });
     }
 
-    function alignReadingOrderWithVisualOrder() {
-        const container = document.querySelector('.container');
-        if (!container) return;
+    function initSettingsPopover() {
+        const panel = document.getElementById('settingsPanel');
+        const toggleBtn = document.getElementById('settingsToggle');
+        const closeBtn = document.getElementById('settingsClose');
+        if (!panel || !toggleBtn) return;
 
-        const mainTarget = document.getElementById('mainContent') || container;
-        const footerTarget = container.querySelector('.dashboard-footer') || container;
+        const supportsNativePopover = typeof HTMLElement !== 'undefined'
+            && 'popover' in HTMLElement.prototype
+            && typeof panel.showPopover === 'function';
 
-        if (mainTarget === container) {
-            const skipLink = container.querySelector('.skip-link');
-            const header = container.querySelector('header');
-            if (skipLink) container.appendChild(skipLink);
-            if (header) container.appendChild(header);
+        if (supportsNativePopover) {
+            panel.addEventListener('toggle', function (event) {
+                const isOpen = event.newState === 'open';
+                toggleBtn.setAttribute('aria-expanded', String(isOpen));
+            });
+
+            if (closeBtn) {
+                closeBtn.addEventListener('click', function () {
+                    try {
+                        panel.hidePopover();
+                    } catch (e) {}
+                });
+            }
+        } else {
+            // Native Popover API 非対応ブラウザ向けフォールバック
+            let open = false;
+            function setFallbackOpen(nextOpen) {
+                open = Boolean(nextOpen);
+                panel.classList.toggle('is-open', open);
+                toggleBtn.setAttribute('aria-expanded', String(open));
+            }
+
+            toggleBtn.addEventListener('click', function (event) {
+                event.stopPropagation();
+                setFallbackOpen(!open);
+            });
+
+            if (closeBtn) {
+                closeBtn.addEventListener('click', function () {
+                    setFallbackOpen(false);
+                    toggleBtn.focus();
+                });
+            }
+
+            document.addEventListener('click', function (event) {
+                if (!open) return;
+                if (panel.contains(event.target) || toggleBtn.contains(event.target)) return;
+                setFallbackOpen(false);
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (!open || event.key !== 'Escape') return;
+                event.preventDefault();
+                setFallbackOpen(false);
+                toggleBtn.focus();
+            });
         }
-
-        MAIN_ORDER_SELECTORS.forEach(function (selector) {
-            const element = container.querySelector(selector);
-            if (element) mainTarget.appendChild(element);
-        });
-
-        FOOTER_ORDER_SELECTORS.forEach(function (selector) {
-            const element = container.querySelector(selector);
-            if (element) footerTarget.appendChild(element);
-        });
     }
 
     function initRedesign() {
-        alignReadingOrderWithVisualOrder();
         initChartViews();
         initFontSizeToggle();
-        improveAccessibleLabels();
+        initSettingsPopover();
     }
 
     if (document.readyState === 'loading') {

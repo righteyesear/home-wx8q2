@@ -1,66 +1,61 @@
 # AI気象アドバイザー 定期更新ワークフロー
-# 昼間（7-22時）: 毎時、夜間: 4時 = 計17回/日
+# 昼間（7-22時）: 毎時03分、夜間: 4時03分 = 計17回/日（:00集中衝突を回避）
 
 name: AI Weather Advisor Update
 
 on:
   schedule:
-    # UTC時間で設定（JST = UTC + 9）
+    # UTC時間で設定（JST = UTC + 9、:03分にオフセット）
     # 夜間
-    - cron: '0 19 * * *'   # JST 4:00
-    # 昼間（7:00-22:00 JST = 22:00-13:00 UTC）
-    - cron: '0 22 * * *'   # JST 7:00
-    - cron: '0 23 * * *'   # JST 8:00
-    - cron: '0 0 * * *'    # JST 9:00
-    - cron: '0 1 * * *'    # JST 10:00
-    - cron: '0 2 * * *'    # JST 11:00
-    - cron: '0 3 * * *'    # JST 12:00
-    - cron: '0 4 * * *'    # JST 13:00
-    - cron: '0 5 * * *'    # JST 14:00
-    - cron: '0 6 * * *'    # JST 15:00
-    - cron: '0 7 * * *'    # JST 16:00
-    - cron: '0 8 * * *'    # JST 17:00
-    - cron: '0 9 * * *'    # JST 18:00
-    - cron: '0 10 * * *'   # JST 19:00
-    - cron: '0 11 * * *'   # JST 20:00
-    - cron: '0 12 * * *'   # JST 21:00
-    - cron: '0 13 * * *'   # JST 22:00
-  
-  # 手動実行も可能
+    - cron: '3 19 * * *'   # JST 4:03
+    # 昼間（7:03-22:03 JST = 22:03-13:03 UTC）
+    - cron: '3 22 * * *'   # JST 7:03
+    - cron: '3 23 * * *'   # JST 8:03
+    - cron: '3 0 * * *'    # JST 9:03
+    - cron: '3 1 * * *'    # JST 10:03
+    - cron: '3 2 * * *'    # JST 11:03
+    - cron: '3 3 * * *'    # JST 12:03
+    - cron: '3 4 * * *'    # JST 13:03
+    - cron: '3 5 * * *'    # JST 14:03
+    - cron: '3 6 * * *'    # JST 15:03
+    - cron: '3 7 * * *'    # JST 16:03
+    - cron: '3 8 * * *'    # JST 17:03
+    - cron: '3 9 * * *'    # JST 18:03
+    - cron: '3 10 * * *'   # JST 19:03
+    - cron: '3 11 * * *'   # JST 20:03
+    - cron: '3 12 * * *'   # JST 21:03
+    - cron: '3 13 * * *'   # JST 22:03
+
   workflow_dispatch:
 
-# 同時実行を防ぐ
 concurrency:
   group: ai-advisor-update
   cancel-in-progress: false
 
-# 権限設定（リポジトリへの書き込みを明示的に許可）
 permissions:
   contents: write
 
 jobs:
   update-ai-comment:
     runs-on: ubuntu-latest
-    
-    # タイムアウト設定（5分）
     timeout-minutes: 5
-    
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-      
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           cache: 'pip'
-      
+
       - name: Install dependencies
         run: |
           pip install -r requirements.txt
-      
+
       - name: Backup previous ai_comment.json
         run: |
           if [ -f ai_comment.json ]; then
@@ -69,11 +64,10 @@ jobs:
           else
             echo "No previous ai_comment.json to backup"
           fi
-      
+
       - name: Run AI Advisor Script
         id: run_script
         env:
-          # GitHub Secretsから安全にAPIキーを読み込み
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: gemini-4-hydrogen
           GEMINI_THINKING_LEVEL: high
@@ -81,25 +75,22 @@ jobs:
         run: |
           python scripts/ai_advisor.py
         continue-on-error: true
-      
+
       - name: Verify output and handle errors
         run: |
           if [ -f ai_comment.json ]; then
-            # JSONが有効か確認
-            if python -c "import json; json.load(open('ai_comment.json'))" 2>/dev/null; then
-              echo "✅ ai_comment.json is valid"
-              
-              # adviceフィールドが存在するか確認
-              if python -c "import json; data=json.load(open('ai_comment.json')); assert data.get('advice') and len(data['advice']) > 10" 2>/dev/null; then
-                echo "✅ Advice content is valid"
-              else
-                echo "⚠️ Advice content is missing or too short, restoring backup"
-                if [ -f ai_comment.backup.json ]; then
-                  cp ai_comment.backup.json ai_comment.json
-                fi
-              fi
+            if python -c "
+          import json
+          with open('ai_comment.json', encoding='utf-8') as f:
+              data = json.load(f)
+          advice = str(data.get('advice') or '').strip()
+          assert len(advice) > 10, 'advice too short'
+          assert data.get('analysis_status') != 'error', 'analysis_status is error'
+          assert not advice.startswith('⚠️ 分析エラー'), 'error placeholder advice'
+          " 2>/dev/null; then
+              echo "✅ ai_comment.json is valid and non-error"
             else
-              echo "⚠️ Invalid JSON, restoring backup"
+              echo "⚠️ Invalid or error ai_comment.json, restoring backup"
               if [ -f ai_comment.backup.json ]; then
                 cp ai_comment.backup.json ai_comment.json
               fi
@@ -110,23 +101,26 @@ jobs:
               cp ai_comment.backup.json ai_comment.json
             fi
           fi
-      
+
       - name: Cleanup backup
         run: |
           rm -f ai_comment.backup.json
-      
+
       - name: Commit and push changes
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          
-          # 変更があればコミット
+
           if git diff --quiet ai_comment.json 2>/dev/null; then
             echo "No changes to commit"
           else
             git add ai_comment.json
             git commit -m "🤖 Update AI weather advice [$(TZ=Asia/Tokyo date +'%Y-%m-%d %H:%M JST')]"
-            git pull --rebase origin main || true
-            git push
-            echo "✅ Changes pushed successfully"
+            for attempt in 1 2 3; do
+              git pull --rebase origin main && git push && exit 0
+              echo "⚠️ Push attempt $attempt failed, retrying..."
+              sleep $((attempt * 3))
+            done
+            echo "❌ Failed to push after 3 attempts"
+            exit 1
           fi

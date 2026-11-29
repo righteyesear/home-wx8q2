@@ -37,13 +37,19 @@ function loadChartLibrary() {
 
 
 async function initializeReport() {
+    loadChartLibrary();
     syncThemeIcon();
     setupThemeSync();
     setupReportTablistKeyboard();
     setupHistoryDropdownDismiss();
+    registerReportServiceWorker();
     await loadReportIndex();
     loadLatestReport();
-    loadChartLibrary();
+}
+
+function registerReportServiceWorker() {
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
 if (document.readyState === 'loading') {
@@ -79,7 +85,7 @@ function syncThemeMetadata(isLight) {
     const schemeMeta = document.querySelector('meta[name="color-scheme"]');
     if (schemeMeta) schemeMeta.setAttribute('content', isLight ? 'light' : 'dark');
     const themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) themeMeta.setAttribute('content', isLight ? '#edf1f5' : '#08111f');
+    if (themeMeta) themeMeta.setAttribute('content', isLight ? '#f1f5f9' : '#080f1a');
 }
 
 function syncThemeIcon() {
@@ -113,11 +119,15 @@ function toggleReportTheme() {
 function setupThemeSync() {
     if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
     window.addEventListener('storage', event => {
-        if (event?.key !== 'theme') return;
-        const isLight = event.newValue === 'light';
-        document.documentElement?.classList?.toggle('light-mode', isLight);
-        syncThemeIcon();
-        updateChartColors();
+        if (event?.key === 'theme') {
+            const isLight = event.newValue === 'light';
+            document.documentElement?.classList?.toggle('light-mode', isLight);
+            syncThemeIcon();
+            updateChartColors();
+        } else if (event?.key === 'fontSize') {
+            const isLarge = event.newValue === 'large';
+            document.documentElement?.classList?.toggle('font-large', isLarge);
+        }
     });
 }
 
@@ -129,6 +139,10 @@ function syncReportTabAttributes(activeType) {
         tab.setAttribute('aria-selected', String(active));
         tab.setAttribute('tabindex', active ? '0' : '-1');
     });
+    const content = document.getElementById?.('reportContent');
+    if (content) {
+        content.setAttribute('aria-labelledby', activeType === 'monthly' ? 'tabMonthly' : 'tabWeekly');
+    }
 }
 
 function setupReportTablistKeyboard() {
@@ -585,22 +599,21 @@ function renderBaseline(baseline) {
     const yearsLabel = years ? `${years}年平均` : '過去平均';
     document.getElementById('baselineTitle').textContent = `${yearsLabel}との比較`;
     const position = Math.min(90, Math.max(10, 50 + deviation * (40 / 3)));
-    const color = deviation > 0 ? 'var(--ui-accent)' : 'var(--ui-blue)';
+    const isWarm = deviation >= 0;
+    const isNearBase = Math.abs(deviation) < 0.45;
 
     const bar = document.createElement('div');
     bar.className = 'baseline-bar';
     const baseMarker = document.createElement('div');
-    baseMarker.className = 'baseline-marker baseline-marker--base';
+    baseMarker.className = `baseline-marker baseline-marker--base${isNearBase ? ' is-near-now' : ''}`;
     baseMarker.style.left = '50%';
     baseMarker.textContent = '基';
     const nowMarker = document.createElement('div');
-    nowMarker.className = 'baseline-marker baseline-marker--now';
+    nowMarker.className = `baseline-marker baseline-marker--now ${isWarm ? 'baseline-marker--warm' : 'baseline-marker--cool'}${isNearBase ? ' is-near-base' : ''}`;
     nowMarker.style.left = `${position}%`;
-    nowMarker.style.background = color;
     nowMarker.textContent = '今';
     const chip = document.createElement('span');
-    chip.className = 'baseline-chip';
-    chip.style.color = color;
+    chip.className = `baseline-chip ${isWarm ? 'baseline-chip--warm' : 'baseline-chip--cool'}`;
     chip.textContent = `${deviation > 0 ? '+' : ''}${deviation.toFixed(1)}℃`;
     nowMarker.appendChild(chip);
     bar.append(baseMarker, nowMarker);
@@ -727,8 +740,10 @@ function heatmapTextColor(temperature) {
 function _buildHeatmap(data, mode) {
     const container = document.getElementById('heatmapContainer');
     const legend = document.getElementById('heatmapLegend');
+    const detailEl = document.getElementById('heatmapDetail');
     container.replaceChildren();
     legend.replaceChildren();
+    if (detailEl) detailEl.textContent = '';
     const years = Object.keys(data || {}).sort();
     if (!years.length) {
         const empty = document.createElement('div');
@@ -742,8 +757,9 @@ function _buildHeatmap(data, mode) {
     const labels = { avg: '平均', high: '最高', low: '最低' };
     const grid = document.createElement('div');
     grid.className = 'heatmap-grid';
-    grid.style.gridTemplateColumns = '60px repeat(12, 1fr)';
-    grid.appendChild(Object.assign(document.createElement('div'), { className: 'heatmap-label' }));
+    const corner = document.createElement('div');
+    corner.className = 'heatmap-label heatmap-label--year';
+    grid.appendChild(corner);
     months.forEach(month => {
         const cell = document.createElement('div');
         cell.className = 'heatmap-label';
@@ -751,27 +767,45 @@ function _buildHeatmap(data, mode) {
         grid.appendChild(cell);
     });
 
+    let selectedCell = null;
     years.forEach(year => {
         const yearLabel = document.createElement('div');
-        yearLabel.className = 'heatmap-label';
+        yearLabel.className = 'heatmap-label heatmap-label--year';
         yearLabel.textContent = year;
         grid.appendChild(yearLabel);
         for (let month = 1; month <= 12; month += 1) {
             const source = data[year]?.[String(month)];
             const value = source == null ? null : typeof source === 'object' ? source[mode] : source;
-            const cell = document.createElement('div');
-            cell.className = 'heatmap-cell';
             if (value == null) {
+                const cell = document.createElement('div');
+                cell.className = 'heatmap-cell';
                 cell.style.background = 'var(--ui-surface-soft)';
                 cell.style.color = 'var(--ui-text-muted)';
                 cell.textContent = '—';
+                grid.appendChild(cell);
             } else {
+                const cell = document.createElement('button');
+                cell.type = 'button';
+                cell.className = 'heatmap-cell';
                 cell.style.background = tempToColor(value);
                 cell.style.color = heatmapTextColor(value);
-                cell.textContent = Number(value).toFixed(1);
-                cell.title = `${year}年${month}月（${labels[mode]}）: ${Number(value).toFixed(1)}℃`;
+                const formatted = Number(value).toFixed(1);
+                const detailText = `${year}年${month}月（${labels[mode]}）: ${formatted}℃`;
+                cell.textContent = formatted;
+                cell.title = detailText;
+                cell.setAttribute('aria-label', detailText);
+                const showDetail = () => {
+                    if (selectedCell && selectedCell !== cell) {
+                        selectedCell.classList.remove('is-selected');
+                    }
+                    selectedCell = cell;
+                    cell.classList.add('is-selected');
+                    if (detailEl) detailEl.textContent = detailText;
+                };
+                cell.addEventListener('click', showDetail);
+                cell.addEventListener('focus', showDetail);
+                grid.appendChild(cell);
             }
-            grid.appendChild(cell);
         }
     });
     container.appendChild(grid);
