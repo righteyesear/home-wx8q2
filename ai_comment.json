@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-11-29T09:14:53.993865+09:00",
-  "advice": "⚠️ 分析エラー (gemini-4-hydrogen): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on",
+  "generated_at": "2026-11-29T11:52:01.096439+09:00",
+  "advice": "雨の心配はないものの、北西の風と時折吹く突風による体感の冷え込みに気をつけたい時間帯です。外の日陰にあるセンサーの実測は12.9℃で昨日同時刻より1.2℃高めですが、推定の風を加味した計算上の体感温度は10.1℃にとどまっています。\n\n気象庁の予報では昼過ぎから晴れて降水確率は0%で推移する見込みです。一方で広域の推定値では14時ごろまで風速3.8m/s前後、瞬間的には13m/s台の突風が吹く可能性が示されており、気温も16時には11℃台へ下がるため、午後後半に風が少し弱まっても肌寒さは続くとみられます。\n\n自転車の走行中は開けた通りや交差点で横風にあおられやすく、ベランダの洗濯物や軽い鉢植えが飛ばされたり倒れたりする場面が想定されます。外出時は風を通しにくい上着を選び、洗濯物はピンチでしっかり固定するか早めに取り込む対策が有効です。",
   "model": "gemini-4-hydrogen",
-  "analysis_status": "error",
+  "analysis_status": "ok",
   "source_status": {
     "spreadsheet_error": null,
     "weather_error": null,
@@ -11,9 +11,9 @@
     "rain_nowcast_error": null
   },
   "data_summary": {
-    "outdoor_temp": 11.0,
-    "weather_temp": 10.4,
-    "weather": "晴れ",
-    "alerts_count": 1
+    "outdoor_temp": 12.9,
+    "weather_temp": 12.5,
+    "weather": "快晴",
+    "alerts_count": 0
   }
 }
