@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-11-29T12:31:28.125754+09:00",
-  "advice": "昼過ぎにかけても北西の突風が吹きやすく、屋外では持ち物のあおりと肌寒さに注意が必要です。日陰に設置したセンサーは13.3℃で直近の同じ時間帯の平均をわずかに下回り、広域推定の風速や12.9m/sの突風を踏まえた参考の体感温度は10.3℃まで下がっています。\n\n午前中からの気温の上昇は頭打ちに近づいており、気象庁の予報どおり昼過ぎからは晴れて雨の心配はありません。広域の予報でも風の強まりは午後前半が山場で夕方には落ち着きますが、日没に向けて気温もさらに下がるため、風の弱まりと入れ替わるように冷え込みが進む見込みです。\n\n外出時は建物の合間や川沿いで砂ぼこりや落ち葉が舞いやすく、車のドアの開閉や帽子、手提げ袋が急な風にあおられやすくなります。襟元の防寒や眼鏡で冷気とほこりを防ぎつつ、ドアをしっかり押さえ、玄関先に置いた軽い荷物は屋内へ移しておくと安心です。",
+  "generated_at": "2026-11-29T14:37:34.805445+09:00",
+  "advice": "⚠️ 分析エラー (gemini-4-hydrogen): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on",
   "model": "gemini-4-hydrogen",
-  "analysis_status": "ok",
+  "analysis_status": "error",
   "source_status": {
     "spreadsheet_error": null,
     "weather_error": null,
@@ -11,8 +11,8 @@
     "rain_nowcast_error": null
   },
   "data_summary": {
-    "outdoor_temp": 13.3,
-    "weather_temp": 12.8,
+    "outdoor_temp": 12.8,
+    "weather_temp": 12.3,
     "weather": "快晴",
     "alerts_count": 0
   }
