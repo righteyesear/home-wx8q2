@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-11-29T05:40:16.639065+09:00",
-  "advice": "雨の心配は遠のいた一方、北西の風と突風への対策が欠かせない朝です。自宅外の日陰のセンサーは10.9℃と、この1時間の変化は小さく落ち着いていますが、周辺はすでに突風を伴う風が吹きやすい状況とみられます。\n\n今後1時間ほどは降水なしの予想が続いており、気象庁の予報でも昼前から晴れる見通しです。気温は昨日同時刻より1.6℃高く、午前中も10℃台で大きな変化なく推移します。ただ、8時ごろに向けて風がいったん強まり、気象モデルの参考値では日中の突風が最大で秒速13.6mに達する見込みで、穏やかな気温推移とは対照的に風への注意が求められます。\n\n朝の屋外では、自転車の走行中に横風にあおられやすくなるほか、ベランダの洗濯物や玄関先の軽い鉢・ゴミ箱などが飛ばされる恐れがあります。飛びやすい物は重しや留め具でしっかり固定し、外出時は襟元を閉じられる風を通しにくい上着で体の冷えを防ぐ工夫が役立ちます。",
+  "generated_at": "2026-11-29T09:14:53.993865+09:00",
+  "advice": "⚠️ 分析エラー (gemini-4-hydrogen): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on",
   "model": "gemini-4-hydrogen",
-  "analysis_status": "ok",
+  "analysis_status": "error",
   "source_status": {
     "spreadsheet_error": null,
     "weather_error": null,
@@ -11,8 +11,8 @@
     "rain_nowcast_error": null
   },
   "data_summary": {
-    "outdoor_temp": 10.9,
-    "weather_temp": 10.6,
+    "outdoor_temp": 11.0,
+    "weather_temp": 10.4,
     "weather": "晴れ",
     "alerts_count": 1
   }
