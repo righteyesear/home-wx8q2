@@ -1,18 +1,18 @@
 {
-  "generated_at": "2026-11-29T21:47:07.169768+09:00",
-  "advice": "⚠️ 分析エラー (gemini-4-hydrogen): 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again ",
+  "generated_at": "2026-11-30T12:22:22.120048+09:00",
+  "advice": "昼に向けて気温は上がっているものの、昨日より肌寒さが目立つ昼どきです。家の外の日陰にあるセンサーでは11.3℃を観測しており、気象庁の予報は晴れで降水も観測されていません。\n\n直近3時間で3.9℃上昇したものの、直近1時間の伸びは0.8℃とペースは安定しており、今後1時間も急変はなく緩やかな上昇にとどまる見込みです。それでも昨日同時刻より2.0℃低く、最近の昼過ぎの平均も下回っています。この先1時間も雨の予測はなく、夜にかけても晴天が続くとみられます。\n\n晴れていても日陰では空気が冷たく感じられるため、外出時は暖かな上着があると安心です。雨の心配がなく洗濯や外の用事には向く一方、昨日より気温が低めな分、日が傾いてからの冷え込みにも備えて服装を調整してください。",
   "model": "gemini-4-hydrogen",
-  "analysis_status": "error",
+  "analysis_status": "ok",
   "source_status": {
     "spreadsheet_error": null,
-    "weather_error": null,
+    "weather_error": "HTTPSConnectionPool(host='api.open-meteo.com', port=443): Read timed out. (read timeout=18)",
     "jma_forecast_error": null,
     "jma_error": null,
     "rain_nowcast_error": null
   },
   "data_summary": {
-    "outdoor_temp": 8.7,
-    "weather_temp": 7.1,
+    "outdoor_temp": 11.3,
+    "weather_temp": null,
     "weather": "快晴",
     "alerts_count": 0
   }
