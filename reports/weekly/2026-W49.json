@@ -7,32 +7,32 @@
     "end_date": "2026-12-06",
     "label": "2026年 第49週（11/30 〜 12/6）"
   },
-  "generated_at": "2026-12-01T07:32:22.609167+09:00",
+  "generated_at": "2026-12-02T01:03:23.198524+09:00",
   "sections": {
     "summary": {
       "title": "週間サマリー",
       "ai_comment": "",
       "highlights": [
-        "最高気温 13.5℃",
+        "最高気温 18.7℃",
         "最低気温 4.2℃",
-        "前週比 -3.9℃",
-        "前年比 -2.3℃"
+        "前週比 -1.4℃",
+        "前年比 +0.2℃"
       ]
     },
     "statistics": {
       "title": "週間統計",
-      "days": 2,
-      "avg_temp": 7.1,
-      "avg_temp_stdev": 2.3,
-      "max_temp": 13.5,
-      "max_temp_date": "2026/11/30",
-      "avg_high": 10.2,
+      "days": 3,
+      "avg_temp": 9.6,
+      "avg_temp_stdev": 1.1,
+      "max_temp": 18.7,
+      "max_temp_date": "2026/12/01",
+      "avg_high": 13.9,
       "min_temp": 4.2,
       "min_temp_date": "2026/11/30",
-      "avg_low": 4.6,
-      "avg_daily_range": 5.6,
-      "prev_week_diff": -3.9,
-      "prev_year_diff": -2.3
+      "avg_low": 6.0,
+      "avg_daily_range": 7.9,
+      "prev_week_diff": -1.4,
+      "prev_year_diff": 0.2
     },
     "daily_data": [
       {
@@ -46,10 +46,18 @@
       {
         "date": "2026/12/01",
         "weekday": "火",
-        "high": 6.8,
+        "high": 18.7,
         "low": 4.9,
-        "avg": 5.5,
-        "range": 1.9
+        "avg": 10.8,
+        "range": 13.8
+      },
+      {
+        "date": "2026/12/02",
+        "weekday": "水",
+        "high": 9.6,
+        "low": 9.0,
+        "avg": 9.4,
+        "range": 0.6
       }
     ],
     "comparison": {
@@ -68,16 +76,16 @@
         "avg_low": 5.0,
         "avg_daily_range": 8.8
       },
-      "avg_temp_diff": -2.3,
-      "max_temp_diff": -5.4,
+      "avg_temp_diff": 0.2,
+      "max_temp_diff": -0.2,
       "min_temp_diff": 3.2,
-      "avg_daily_range_diff": -3.2,
+      "avg_daily_range_diff": -0.9,
       "ai_comment": ""
     },
     "baseline": {
       "title": "2年平均との比較",
       "baseline_avg": 10.3,
-      "current_deviation": -3.2,
+      "current_deviation": -0.7,
       "years_count": 2
     },
     "events": {
@@ -299,8 +307,8 @@
             "low": 3.6
           },
           "12": {
-            "avg": 5.5,
-            "high": 6.8,
+            "avg": 10.1,
+            "high": 18.7,
             "low": 4.9
           }
         }
@@ -314,29 +322,35 @@
     "daily_temps": {
       "labels": [
         "11/30(月)",
-        "12/1(火)"
+        "12/1(火)",
+        "12/2(水)"
       ],
       "highs": [
         13.5,
-        6.8
+        18.7,
+        9.6
       ],
       "lows": [
         4.2,
-        4.9
+        4.9,
+        9.0
       ],
       "avgs": [
         8.7,
-        5.5
+        10.8,
+        9.4
       ]
     },
     "prev_year_comparison": {
       "labels": [
         "月",
-        "火"
+        "火",
+        "水"
       ],
       "this_year": [
         8.7,
-        5.5
+        10.8,
+        9.4
       ],
       "last_year": [
         10.4,
@@ -349,7 +363,8 @@
       ],
       "this_year_high": [
         13.5,
-        6.8
+        18.7,
+        9.6
       ],
       "last_year_high": [
         15.4,
@@ -362,7 +377,8 @@
       ],
       "this_year_low": [
         4.2,
-        4.9
+        4.9,
+        9.0
       ],
       "last_year_low": [
         6.1,
@@ -377,11 +393,13 @@
     "deviation": {
       "labels": [
         "11/30(月)",
-        "12/1(火)"
+        "12/1(火)",
+        "12/2(水)"
       ],
       "deviations": [
         -1.6,
-        -4.8
+        0.5,
+        -0.9
       ],
       "baseline_avg": 10.3
     }
@@ -390,33 +408,33 @@
     "context_version": "3.2",
     "daily_pattern": {
       "opening_avg": 8.7,
-      "closing_avg": 5.5,
-      "front_to_back_change": -3.2,
-      "linear_slope_per_day": -3.2,
-      "daily_avg_stdev": 1.6,
-      "mean_absolute_day_change": 3.2,
+      "closing_avg": 9.4,
+      "front_to_back_change": 0.7,
+      "linear_slope_per_day": 0.35,
+      "daily_avg_stdev": 0.87,
+      "mean_absolute_day_change": 1.75,
       "largest_rise": {
-        "change": -3.1999999999999993,
+        "change": 2.1000000000000014,
         "from_date": "2026/11/30",
         "to_date": "2026/12/01"
       },
       "largest_drop": {
-        "change": -3.1999999999999993,
-        "from_date": "2026/11/30",
-        "to_date": "2026/12/01"
+        "change": -1.4000000000000004,
+        "from_date": "2026/12/01",
+        "to_date": "2026/12/02"
       },
       "warmest_average_day": {
-        "date": "2026/11/30",
-        "value": 8.7
+        "date": "2026/12/01",
+        "value": 10.8
       },
       "coolest_average_day": {
-        "date": "2026/12/01",
-        "value": 5.5
+        "date": "2026/11/30",
+        "value": 8.7
       },
       "days_high_35_or_more": 0,
       "days_high_30_or_more": 0,
       "days_low_below_zero": 0,
-      "days_range_10_or_more": 0,
+      "days_range_10_or_more": 1,
       "longest_high_35_streak": 0,
       "longest_high_30_streak": 0
     },
@@ -452,12 +470,12 @@
         2026
       ],
       "peer_average": 9.75,
-      "deviation_from_peer_average": -2.65,
-      "rank_warmest": 3,
-      "rank_coldest": 1,
-      "sample_min": 7.1,
+      "deviation_from_peer_average": -0.15,
+      "rank_warmest": 2,
+      "rank_coldest": 2,
+      "sample_min": 8.9,
       "sample_max": 10.6,
-      "sample_stdev": 1.43
+      "sample_stdev": 0.7
     },
     "recent_history": {
       "previous_periods": [
@@ -504,18 +522,18 @@
       ],
       "previous_period_count": 4,
       "previous_period_mean": 12.65,
-      "difference_from_previous_period_mean": -5.55
+      "difference_from_previous_period_mean": -3.05
     }
   },
   "analysis_meta": {
     "source": "draft",
     "analysis_available": false,
     "protocol_version": "3.2",
-    "generated_at": "2026-12-01T07:32:22.641660+09:00",
-    "data_fingerprint": "91c167c4455586643487",
+    "generated_at": "2026-12-02T01:03:23.233266+09:00",
+    "data_fingerprint": "cbc82e07e7562048a68a",
     "period_closed": false,
     "coverage_complete": false,
-    "observed_days": 2,
+    "observed_days": 3,
     "expected_days": 7
   }
 }
