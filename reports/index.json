@@ -1576,6 +1576,17 @@
   ],
   "monthly": [
     {
+      "period": "2026-11",
+      "label": "2026年11月",
+      "file": "monthly/2026-11.json",
+      "is_final": true,
+      "analysis_available": true,
+      "status": "final",
+      "coverage_complete": true,
+      "observed_days": 30,
+      "expected_days": 30
+    },
+    {
       "period": "2026-10",
       "label": "2026年10月",
       "file": "monthly/2026-10.json",
@@ -1928,5 +1939,5 @@
       "expected_days": 31
     }
   ],
-  "updated_at": "2026-12-01T07:32:22.645222+09:00"
+  "updated_at": "2026-12-02T00:38:26.500072+09:00"
 }
