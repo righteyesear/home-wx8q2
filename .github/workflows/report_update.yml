@@ -1,7 +1,9 @@
 # 分析レポート自動更新ワークフロー
+# 通常は Cloudflare Workers（push-notifications）から workflow_dispatch で定時起動。
+# 下の schedule はバックアップ保険（:00集中回避＆すでに Gemini 生成済みなら自動スキップ）。
 # ① 3時間ごと: 進行中の今週をグラフ・暫定統計だけ更新
-# ② 毎週月曜 6:00 JST: 終了済みの前週レポート（AI分析付き）
-# ③ 毎月1日 9:00 JST: 終了済みの前月レポート（AI分析付き）
+# ② 毎週月曜 6:12 JST（保険 6:35 JST）: 終了済みの前週レポート（AI分析付き）
+# ③ 毎月1日 9:12 JST（保険 9:35 JST）: 終了済みの前月レポート（AI分析付き）
 
 name: Report Generator
 
@@ -9,10 +11,10 @@ on:
   schedule:
     # 3時間ごと（API集中を避け17分開始、Geminiは呼ばない）
     - cron: '17 */3 * * *'
-    # 毎週月曜 6:00 JST = 日曜 21:00 UTC（AI付き週次）
-    - cron: '0 21 * * 0'
-    # 毎月1日 9:00 JST = 1日 0:00 UTC（AI付き月次）
-    - cron: '0 0 1 * *'
+    # 毎週月曜 6:35 JST = 日曜 21:35 UTC（Cloudflare 6:12 の保険・:00集中回避）
+    - cron: '35 21 * * 0'
+    # 毎月1日 9:35 JST = 1日 0:35 UTC（Cloudflare 9:12 の保険・:00集中回避）
+    - cron: '35 0 1 * *'
 
   # 手動実行
   workflow_dispatch:
@@ -95,7 +97,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     if: >-
-      (github.event_name == 'schedule' && github.event.schedule == '0 21 * * 0') ||
+      (github.event_name == 'schedule' && github.event.schedule == '35 21 * * 0') ||
       (github.event_name == 'workflow_dispatch' && github.event.inputs.report_type == 'weekly')
 
     steps:
@@ -110,10 +112,36 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
+      - name: Skip duplicate scheduled weekly AI run
+        id: dedup
+        if: github.event_name == 'schedule'
+        run: |
+          python - << 'EOF'
+          import json
+          import os
+          from datetime import datetime, timedelta, timezone
+          from pathlib import Path
+
+          jst_today = datetime.now(timezone(timedelta(hours=9))).date()
+          iso = (jst_today - timedelta(days=7)).isocalendar()
+          target = Path(f"reports/weekly/{iso[0]}-W{iso[1]:02d}.json")
+          skip = False
+          if target.exists():
+              data = json.loads(target.read_text(encoding='utf-8'))
+              meta = data.get('analysis_meta', {})
+              if meta.get('source') == 'gemini' and meta.get('analysis_available'):
+                  skip = True
+          print(f'Weekly schedule dedup: target={target}, skip={skip}')
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out:
+              out.write(f"skip={'true' if skip else 'false'}\n")
+          EOF
+
       - name: Install dependencies
+        if: steps.dedup.outputs.skip != 'true'
         run: pip install -r requirements.txt
 
       - name: Generate weekly report with AI
+        if: steps.dedup.outputs.skip != 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_REPORT }}
           GEMINI_MODEL: gemini-4-hydrogen
@@ -136,6 +164,7 @@ jobs:
           fi
 
       - name: Commit and push
+        if: steps.dedup.outputs.skip != 'true'
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
@@ -157,7 +186,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     if: >-
-      (github.event_name == 'schedule' && github.event.schedule == '0 0 1 * *') ||
+      (github.event_name == 'schedule' && github.event.schedule == '35 0 1 * *') ||
       (github.event_name == 'workflow_dispatch' && github.event.inputs.report_type == 'monthly')
 
     steps:
@@ -172,10 +201,36 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
+      - name: Skip duplicate scheduled monthly AI run
+        id: dedup
+        if: github.event_name == 'schedule'
+        run: |
+          python - << 'EOF'
+          import json
+          import os
+          from datetime import datetime, timedelta, timezone
+          from pathlib import Path
+
+          jst_today = datetime.now(timezone(timedelta(hours=9))).date()
+          prev_month_end = jst_today.replace(day=1) - timedelta(days=1)
+          target = Path(f"reports/monthly/{prev_month_end.year}-{prev_month_end.month:02d}.json")
+          skip = False
+          if target.exists():
+              data = json.loads(target.read_text(encoding='utf-8'))
+              meta = data.get('analysis_meta', {})
+              if meta.get('source') == 'gemini' and meta.get('analysis_available'):
+                  skip = True
+          print(f'Monthly schedule dedup: target={target}, skip={skip}')
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out:
+              out.write(f"skip={'true' if skip else 'false'}\n")
+          EOF
+
       - name: Install dependencies
+        if: steps.dedup.outputs.skip != 'true'
         run: pip install -r requirements.txt
 
       - name: Generate monthly report with AI
+        if: steps.dedup.outputs.skip != 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_REPORT }}
           GEMINI_MODEL: gemini-4-hydrogen
@@ -198,6 +253,7 @@ jobs:
           fi
 
       - name: Commit and push
+        if: steps.dedup.outputs.skip != 'true'
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"

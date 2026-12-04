@@ -1,5 +1,7 @@
 # AI気象アドバイザー 定期更新ワークフロー
-# 昼間（7-22時）: 毎時03分、夜間: 4時03分 = 計17回/日（:00集中衝突を回避）
+# 通常は Cloudflare Workers（push-notifications）の正確な Cron から workflow_dispatch で定時起動。
+# 下の schedule は Cloudflare 未設定時・障害時のバックアップ保険として機能し、
+# 直近50分以内に正常更新済みの場合は Gemini を呼ばず自動スキップする。
 
 name: AI Weather Advisor Update
 
@@ -52,11 +54,43 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
+      - name: Check recent AI update (skip duplicate schedule)
+        id: dedup
+        if: github.event_name == 'schedule'
+        run: |
+          python - << 'EOF'
+          import json
+          import os
+          from datetime import datetime, timezone
+
+          skip = False
+          reason = 'no recent ok advice'
+          try:
+              with open('ai_comment.json', encoding='utf-8') as f:
+                  data = json.load(f)
+              if data.get('analysis_status') == 'ok' and data.get('generated_at'):
+                  generated = datetime.fromisoformat(data['generated_at'])
+                  age_min = (datetime.now(timezone.utc) - generated.astimezone(timezone.utc)).total_seconds() / 60.0
+                  if 0 <= age_min < 50:
+                      skip = True
+                      reason = f'already updated {age_min:.1f} min ago'
+                  else:
+                      reason = f'last update {age_min:.1f} min ago'
+          except Exception as exc:
+              reason = f'check fallback: {exc}'
+
+          print(f'Schedule dedup check: skip={skip} ({reason})')
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out:
+              out.write(f"skip={'true' if skip else 'false'}\n")
+          EOF
+
       - name: Install dependencies
+        if: steps.dedup.outputs.skip != 'true'
         run: |
           pip install -r requirements.txt
 
       - name: Backup previous ai_comment.json
+        if: steps.dedup.outputs.skip != 'true'
         run: |
           if [ -f ai_comment.json ]; then
             cp ai_comment.json ai_comment.backup.json
@@ -67,6 +101,7 @@ jobs:
 
       - name: Run AI Advisor Script
         id: run_script
+        if: steps.dedup.outputs.skip != 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: gemini-4-hydrogen
@@ -77,6 +112,7 @@ jobs:
         continue-on-error: true
 
       - name: Verify output and handle errors
+        if: steps.dedup.outputs.skip != 'true'
         run: |
           if [ -f ai_comment.json ]; then
             if python -c "
@@ -103,10 +139,12 @@ jobs:
           fi
 
       - name: Cleanup backup
+        if: steps.dedup.outputs.skip != 'true'
         run: |
           rm -f ai_comment.backup.json
 
       - name: Commit and push changes
+        if: steps.dedup.outputs.skip != 'true'
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"

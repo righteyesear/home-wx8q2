@@ -1,7 +1,60 @@
-// push-notifications Worker - Web Push暗号化対応版
+// push-notifications Worker - Web Push暗号化対応版 + GitHub Actions 定時ディスパッチャー
 const LOCATION_LAT = 35.7727;
 const LOCATION_LON = 139.8680;
 const SPREADSHEET_ID = '1nbmJIIUzw8n2PcHp98NaiKnaAVciBx_Egpokjjx7uW8';
+
+// GitHub Actions 定時起動スケジュールの一元定義（JST基準）
+// 既存の Push チェック（:00, :05, :10, :15...）と分をずらし、CPU 10ms 制限内で安全に分散実行する。
+const GITHUB_DISPATCH_CONFIG = {
+    defaultRepo: 'righteyesear/home-wx8q2',
+    defaultRef: 'main',
+    apiVersion: '2022-11-28',
+    timeoutMs: 10000,
+    jobs: [
+        {
+            id: 'ai_update',
+            workflow: 'ai_update.yml',
+            // 4:03 と 7:03〜22:03 JST（計17回/日・Gemini上限20回に3回マージン）
+            hours: [4, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22],
+            minuteStart: 3,
+            minuteWindow: 5,
+            slotTtlSeconds: 7200,
+            inputs: {}
+        },
+        {
+            id: 'report_weekly_draft',
+            workflow: 'report_update.yml',
+            // 3時間ごと :17 JST（Gemini不使用の暫定集計）
+            hours: [0, 3, 6, 9, 12, 15, 18, 21],
+            minuteStart: 17,
+            minuteWindow: 5,
+            slotTtlSeconds: 7200,
+            inputs: { report_type: 'weekly-draft' }
+        },
+        {
+            id: 'report_weekly_ai',
+            workflow: 'report_update.yml',
+            // 毎週月曜 6:12 JST（:00 混雑を回避）
+            weekdays: [1],
+            hours: [6],
+            minuteStart: 12,
+            minuteWindow: 5,
+            slotTtlSeconds: 86400,
+            inputs: { report_type: 'weekly' }
+        },
+        {
+            id: 'report_monthly_ai',
+            workflow: 'report_update.yml',
+            // 毎月1日 9:12 JST（:00 混雑を回避）
+            daysOfMonth: [1],
+            hours: [9],
+            minuteStart: 12,
+            minuteWindow: 5,
+            slotTtlSeconds: 86400,
+            inputs: { report_type: 'monthly' }
+        }
+    ]
+};
 
 export default {
     async fetch(request, env) {
@@ -30,7 +83,8 @@ export default {
             '/api/test', '/api/test/warning', '/api/test/special',
             '/api/test/rain', '/api/test/heavyrain', '/api/test/fullmoon',
             '/api/test/temperature', '/api/test/heatwave',
-            '/api/test/tempchange', '/api/test/real-rain', '/api/check'
+            '/api/test/tempchange', '/api/test/real-rain',
+            '/api/test/dispatch', '/api/check'
         ]);
         if (adminPaths.has(path)) {
             if (!env.ADMIN_TOKEN) {
@@ -91,6 +145,9 @@ export default {
             case '/api/test/real-rain':
                 if (request.method === 'POST') return this.sendRealtimeRainNotification(env, corsHeaders);
                 break;
+            case '/api/test/dispatch':
+                if (request.method === 'POST') return this.sendTestDispatch(request, env, corsHeaders);
+                break;
             case '/api/check':
                 // 手動で天気チェックをトリガー
                 if (request.method === 'POST') return this.checkWeather(env, corsHeaders);
@@ -107,7 +164,8 @@ export default {
                 '/api/test', '/api/test/warning', '/api/test/special',
                 '/api/test/rain', '/api/test/heavyrain',
                 '/api/test/fullmoon', '/api/test/temperature',
-                '/api/test/heatwave', '/api/test/tempchange', '/api/test/real-rain'
+                '/api/test/heatwave', '/api/test/tempchange', '/api/test/real-rain',
+                '/api/test/dispatch'
             ]
         }), {
             headers: { ...corsHeaders, 'Content-Type': 'application/json' }
@@ -1445,6 +1503,19 @@ export default {
         }
 
         // ================================================================
+        // GitHub Actions 定時ディスパッチ（:03 / :12 / :17 JST）
+        // Pushチェックの :00/:05/:10/:15 と分をずらし、KV重複防止付きで確実に1回だけ起動
+        // ================================================================
+        try {
+            const dispatchResults = await this.runScheduledGitHubDispatches(env, now);
+            if (dispatchResults.length > 0) {
+                console.log('[Cron] GitHub dispatches:', JSON.stringify(dispatchResults));
+            }
+        } catch (e) {
+            console.error('[Cron] GitHub dispatch error:', e.message);
+        }
+
+        // ================================================================
         // 毎分: 雨止みチェック（15分継続判定のため1分ごとに実行）
         // ================================================================
         try {
@@ -1937,6 +2008,14 @@ export default {
                 lastDelivery = { error: 'invalid stored delivery metrics' };
             }
 
+            const lastDispatchRaw = await env.KV.get('gh_dispatch_status');
+            let lastDispatch = null;
+            try {
+                lastDispatch = lastDispatchRaw ? JSON.parse(lastDispatchRaw) : null;
+            } catch {
+                lastDispatch = { error: 'invalid stored dispatch metrics' };
+            }
+
             // クールダウンKVの状態を確認
             const cooldownKeys = [
                 'notify_rain_lv1', 'notify_rain_lv2', 'notify_rain_lv3',
@@ -1965,12 +2044,19 @@ export default {
                         : null
                 },
                 lastDelivery,
+                githubScheduler: {
+                    enabled: !!env.GITHUB_TOKEN,
+                    repo: env.GITHUB_REPO || GITHUB_DISPATCH_CONFIG.defaultRepo,
+                    ref: env.GITHUB_REF || GITHUB_DISPATCH_CONFIG.defaultRef,
+                    lastDispatch
+                },
                 configuration: {
                     kv: !!env.KV,
                     yahooProxy: !!env.YAHOO_PROXY,
                     vapidPublicKey: !!env.VAPID_PUBLIC_KEY,
                     vapidPrivateKey: !!env.VAPID_PRIVATE_KEY,
-                    adminToken: !!env.ADMIN_TOKEN
+                    adminToken: !!env.ADMIN_TOKEN,
+                    githubToken: !!env.GITHUB_TOKEN
                 },
                 activeCooldowns: Object.fromEntries(
                     Object.entries(cooldowns).filter(([, v]) => v)
@@ -1984,6 +2070,183 @@ export default {
                 status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
             });
         }
+    },
+
+    // ================================================================
+    // ⑧ GitHub Actions 定時ディスパッチャー（CPU < 1ms・KV重複ガード付き）
+    // ================================================================
+    getJstParts(now = new Date()) {
+        const jst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+        const year = jst.getUTCFullYear();
+        const month = jst.getUTCMonth() + 1;
+        const day = jst.getUTCDate();
+        const weekday = jst.getUTCDay();
+        const hour = jst.getUTCHours();
+        const minute = jst.getUTCMinutes();
+        const pad = n => String(n).padStart(2, '0');
+        return {
+            year,
+            month,
+            day,
+            weekday,
+            hour,
+            minute,
+            dateKey: `${year}-${pad(month)}-${pad(day)}`,
+            hourKey: `${year}-${pad(month)}-${pad(day)}T${pad(hour)}`
+        };
+    },
+
+    selectDueGitHubJobs(jstParts) {
+        const due = [];
+        for (const job of GITHUB_DISPATCH_CONFIG.jobs) {
+            if (Array.isArray(job.daysOfMonth) && !job.daysOfMonth.includes(jstParts.day)) {
+                continue;
+            }
+            if (Array.isArray(job.weekdays) && !job.weekdays.includes(jstParts.weekday)) {
+                continue;
+            }
+            if (Array.isArray(job.hours) && !job.hours.includes(jstParts.hour)) {
+                continue;
+            }
+            const windowEnd = job.minuteStart + (job.minuteWindow || 1);
+            if (jstParts.minute < job.minuteStart || jstParts.minute >= windowEnd) {
+                continue;
+            }
+            due.push({
+                job,
+                slotKey: `gh_dispatch:${job.id}:${jstParts.hourKey}`
+            });
+        }
+        return due;
+    },
+
+    async dispatchGitHubWorkflow(env, job, { slotKey = null, manual = false } = {}) {
+        if (!env?.GITHUB_TOKEN) {
+            return { jobId: job.id, ok: false, skipped: 'missing_token' };
+        }
+
+        if (!manual && slotKey && env.KV) {
+            const existing = await env.KV.get(slotKey);
+            if (existing) {
+                return { jobId: job.id, ok: true, skipped: 'already_dispatched', slotKey };
+            }
+        }
+
+        const repo = env.GITHUB_REPO || GITHUB_DISPATCH_CONFIG.defaultRepo;
+        const ref = env.GITHUB_REF || GITHUB_DISPATCH_CONFIG.defaultRef;
+        const endpoint = `https://api.github.com/repos/${repo}/actions/workflows/${encodeURIComponent(job.workflow)}/dispatches`;
+
+        const payload = { ref };
+        if (job.inputs && Object.keys(job.inputs).length > 0) {
+            payload.inputs = job.inputs;
+        }
+
+        const fetchOptions = {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${env.GITHUB_TOKEN}`,
+                'Accept': 'application/vnd.github+json',
+                'X-GitHub-Api-Version': GITHUB_DISPATCH_CONFIG.apiVersion,
+                'Content-Type': 'application/json',
+                'User-Agent': 'temperature-dashboard-scheduler'
+            },
+            body: JSON.stringify(payload)
+        };
+        if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+            fetchOptions.signal = AbortSignal.timeout(GITHUB_DISPATCH_CONFIG.timeoutMs);
+        }
+
+        const dispatchedAt = new Date().toISOString();
+        let status = 0;
+        let ok = false;
+        let errorMessage = null;
+
+        try {
+            const response = await fetch(endpoint, fetchOptions);
+            status = response.status;
+            ok = response.ok;
+            if (!ok) {
+                const detail = typeof response.text === 'function'
+                    ? (await response.text()).slice(0, 200)
+                    : '';
+                errorMessage = `GitHub HTTP ${status}${detail ? `: ${detail}` : ''}`;
+            }
+        } catch (err) {
+            errorMessage = err?.message || String(err);
+        }
+
+        if (ok && !manual && slotKey && env.KV) {
+            await env.KV.put(slotKey, dispatchedAt, {
+                expirationTtl: job.slotTtlSeconds || 7200
+            });
+        }
+
+        const record = {
+            dispatchedAt,
+            jobId: job.id,
+            workflow: job.workflow,
+            inputs: job.inputs || {},
+            manual,
+            status,
+            ok,
+            error: errorMessage
+        };
+
+        if (env.KV) {
+            try {
+                await env.KV.put('gh_dispatch_status', JSON.stringify(record), {
+                    expirationTtl: 604800
+                });
+            } catch (err) {
+                console.error('[GitHubDispatch] Failed to save status:', err?.message || err);
+            }
+        }
+
+        return record;
+    },
+
+    async runScheduledGitHubDispatches(env, now = new Date()) {
+        if (!env?.GITHUB_TOKEN) return [];
+        const jstParts = this.getJstParts(now);
+        const dueJobs = this.selectDueGitHubJobs(jstParts);
+        if (dueJobs.length === 0) return [];
+
+        const results = [];
+        for (const { job, slotKey } of dueJobs) {
+            const result = await this.dispatchGitHubWorkflow(env, job, { slotKey, manual: false });
+            results.push(result);
+        }
+        return results;
+    },
+
+    async sendTestDispatch(request, env, corsHeaders) {
+        if (!env?.GITHUB_TOKEN) {
+            return new Response(JSON.stringify({
+                error: 'GITHUB_TOKEN is not configured'
+            }), {
+                status: 503,
+                headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+            });
+        }
+
+        const url = new URL(request.url);
+        const jobId = url.searchParams.get('job') || 'ai_update';
+        const job = GITHUB_DISPATCH_CONFIG.jobs.find(item => item.id === jobId);
+        if (!job) {
+            return new Response(JSON.stringify({
+                error: `Unknown job: ${jobId}`,
+                availableJobs: GITHUB_DISPATCH_CONFIG.jobs.map(item => item.id)
+            }), {
+                status: 400,
+                headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+            });
+        }
+
+        const result = await this.dispatchGitHubWorkflow(env, job, { manual: true });
+        return new Response(JSON.stringify(result, null, 2), {
+            status: result.ok ? 200 : 502,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        });
     }
 };
 

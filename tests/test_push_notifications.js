@@ -86,7 +86,7 @@ function loadNotifications() {
     };
 }
 
-function loadWorker() {
+function loadWorker(mockFetch = null) {
     const source = fs
         .readFileSync(path.join(projectRoot, 'cloudflare-push-worker.js'), 'utf8')
         .replace('export default {', 'globalThis.__worker = {');
@@ -101,7 +101,8 @@ function loadWorker() {
         Response,
         Headers,
         TextEncoder,
-        crypto
+        crypto,
+        fetch: mockFetch || (async () => new Response(null, { status: 204 }))
     });
     vm.runInContext(source, context);
     return context.__worker;
@@ -310,6 +311,113 @@ function createKv() {
         0,
         'real 0.0°C with valid humidity must be accepted'
     );
+
+    // GitHub Actions 定時ディスパッチャーテスト
+    const dispatchCalls = [];
+    const dispatchWorker = loadWorker(async (url, init) => {
+        dispatchCalls.push({ url, init });
+        return new Response(null, { status: 204 });
+    });
+    const dispatchKv = createKv();
+
+    // 1. GITHUB_TOKEN 未設定時は静かにスキップ
+    const noTokenResults = await dispatchWorker.runScheduledGitHubDispatches(
+        { KV: dispatchKv.api },
+        new Date('2026-12-04T07:03:00+09:00')
+    );
+    assert.equal(noTokenResults.length, 0);
+    assert.equal(dispatchCalls.length, 0);
+
+    // 2. 07:03 JST に ai_update.yml を1回発火
+    const ghEnv = { KV: dispatchKv.api, GITHUB_TOKEN: 'ghp_test', ADMIN_TOKEN: 'secret' };
+    const firstRun = await dispatchWorker.runScheduledGitHubDispatches(
+        ghEnv,
+        new Date('2026-12-04T07:03:00+09:00')
+    );
+    assert.equal(firstRun.length, 1);
+    assert.equal(firstRun[0].jobId, 'ai_update');
+    assert.equal(firstRun[0].ok, true);
+    assert.equal(dispatchCalls.length, 1);
+    assert.match(dispatchCalls[0].url, /repos\/righteyesear\/home-wx8q2\/actions\/workflows\/ai_update\.yml\/dispatches$/);
+    assert.equal(JSON.parse(dispatchCalls[0].init.body).ref, 'main');
+
+    // 3. 同一ウィンドウ（07:05 JST）ではKV重複ガードでスキップされ追加fetchしない
+    const dupRun = await dispatchWorker.runScheduledGitHubDispatches(
+        ghEnv,
+        new Date('2026-12-04T07:05:00+09:00')
+    );
+    assert.equal(dupRun[0].skipped, 'already_dispatched');
+    assert.equal(dispatchCalls.length, 1);
+
+    // 4. 対象外時刻（03:03 JST）は発火しない
+    const offHourRun = await dispatchWorker.runScheduledGitHubDispatches(
+        ghEnv,
+        new Date('2026-12-04T03:03:00+09:00')
+    );
+    assert.equal(offHourRun.length, 0);
+    assert.equal(dispatchCalls.length, 1);
+
+    // 5. 月曜 06:12 JST → weekly AI レポート
+    const weeklyRun = await dispatchWorker.runScheduledGitHubDispatches(
+        ghEnv,
+        new Date('2026-12-07T06:12:00+09:00')
+    );
+    assert.equal(weeklyRun.length, 1);
+    assert.equal(weeklyRun[0].jobId, 'report_weekly_ai');
+    assert.deepEqual(JSON.parse(dispatchCalls[1].init.body).inputs, { report_type: 'weekly' });
+
+    // 6. 毎月1日 09:12 JST → monthly AI レポート
+    const monthlyRun = await dispatchWorker.runScheduledGitHubDispatches(
+        ghEnv,
+        new Date('2026-12-01T09:12:00+09:00')
+    );
+    assert.equal(monthlyRun.length, 1);
+    assert.equal(monthlyRun[0].jobId, 'report_monthly_ai');
+    assert.deepEqual(JSON.parse(dispatchCalls[2].init.body).inputs, { report_type: 'monthly' });
+
+    // 7. 12:17 JST → weekly-draft レポート
+    const draftRun = await dispatchWorker.runScheduledGitHubDispatches(
+        ghEnv,
+        new Date('2026-12-04T12:17:00+09:00')
+    );
+    assert.equal(draftRun.length, 1);
+    assert.equal(draftRun[0].jobId, 'report_weekly_draft');
+    assert.deepEqual(JSON.parse(dispatchCalls[3].init.body).inputs, { report_type: 'weekly-draft' });
+
+    // 8. POST /api/test/dispatch の認証と手動発火
+    let dispatchResp = await dispatchWorker.fetch(
+        new Request('https://worker.example/api/test/dispatch', { method: 'POST' }),
+        ghEnv
+    );
+    assert.equal(dispatchResp.status, 401, 'dispatch test requires bearer token');
+
+    dispatchResp = await dispatchWorker.fetch(
+        new Request('https://worker.example/api/test/dispatch?job=unknown', {
+            method: 'POST',
+            headers: { Authorization: 'Bearer secret' }
+        }),
+        ghEnv
+    );
+    assert.equal(dispatchResp.status, 400, 'unknown job returns 400');
+
+    dispatchResp = await dispatchWorker.fetch(
+        new Request('https://worker.example/api/test/dispatch?job=ai_update', {
+            method: 'POST',
+            headers: { Authorization: 'Bearer secret' }
+        }),
+        ghEnv
+    );
+    assert.equal(dispatchResp.status, 200);
+    const manualBody = await dispatchResp.json();
+    assert.equal(manualBody.manual, true);
+    assert.equal(manualBody.ok, true);
+
+    // 9. /api/status に githubScheduler が含まれる
+    const statusResp = await dispatchWorker.getDetailedStatus(ghEnv, {});
+    const statusBody = await statusResp.json();
+    assert.equal(statusBody.configuration.githubToken, true);
+    assert.equal(statusBody.githubScheduler.enabled, true);
+    assert.equal(statusBody.githubScheduler.lastDispatch.jobId, 'ai_update');
 
     console.log('Push notification tests passed');
 })().catch(error => {

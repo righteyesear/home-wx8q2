@@ -12,6 +12,7 @@ enough; the bindings, secrets, and Cron Trigger below must also exist.
    - `VAPID_PUBLIC_KEY`
    - `VAPID_PRIVATE_KEY`
    - `ADMIN_TOKEN` (a long random value used only for diagnostic endpoints)
+   - `GITHUB_TOKEN` *(optional but recommended for punctual AI/report scheduling — Fine-grained PAT scoped only to `righteyesear/home-wx8q2` with `Actions: Read and write` permission)*
 4. Ensure `VAPID_PUBLIC_KEY` exactly matches the public key in
    `js/notifications.js`.
 5. Add the Yahoo weather proxy as a Service Binding named `YAHOO_PROXY`.
@@ -79,3 +80,34 @@ The dashboard now re-sends an existing browser subscription to the Worker
 whenever the page loads. This restores KV registrations lost during a Worker
 or namespace replacement. If the footer shows `通知再登録が必要`, press the
 notification button once after checking the Worker configuration.
+
+## GitHub Actions punctual scheduler (`GITHUB_TOKEN`)
+
+When `GITHUB_TOKEN` is configured as a Worker secret, the existing `* * * * *`
+Cron Trigger also dispatches GitHub Actions workflows on schedule via
+`workflow_dispatch` (bypassing GitHub's congested `schedule` queue):
+
+| Job ID | Workflow | Schedule (JST) | Notes |
+| --- | --- | --- | --- |
+| `ai_update` | `ai_update.yml` | `04:03`, `07:03`–`22:03` (17/day) | Stays safely below 20 RPD quota |
+| `report_weekly_draft` | `report_update.yml` (`weekly-draft`) | Every 3h at `:17` | No Gemini call |
+| `report_weekly_ai` | `report_update.yml` (`weekly`) | Mon `06:12` | Avoids `:00` congestion |
+| `report_monthly_ai` | `report_update.yml` (`monthly`) | 1st of month `09:12` | Avoids `:00` congestion |
+
+* **Zero duplicate runs:** Each dispatch slot is deduplicated in `KV`, and the
+  GitHub Actions `schedule` triggers automatically skip if already updated
+  (serving only as a fallback safety net if `GITHUB_TOKEN` expires or is unset).
+* **CPU / KV budget:** Runs on `:03`, `:12`, `:17` (offset from `:00/:05/:15`
+  push checks), uses `< 1 ms` CPU, and adds only ~25–50 KV writes/day.
+* **Manual dispatch verification:**
+
+```powershell
+$headers = @{ Authorization = "Bearer <ADMIN_TOKEN>" }
+Invoke-RestMethod `
+  -Uri "https://push-notifications.miurayukimail.workers.dev/api/test/dispatch?job=ai_update" `
+  -Method Post `
+  -Headers $headers
+```
+
+Then verify `githubScheduler.enabled === true` and `githubScheduler.lastDispatch.ok === true`
+at `https://push-notifications.miurayukimail.workers.dev/api/status`.
