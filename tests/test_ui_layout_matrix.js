@@ -356,6 +356,14 @@ async function assertLayoutInvariants(page, label) {
             if (rectsOverlap(r1, r2)) overlaps.push('heroIcon vs heroTemp');
         }
 
+        const windTitle = document.querySelector('.stat-card.wind .stat-title-pair');
+        const windDirBadge = document.getElementById('windDirectionBadge');
+        if (windTitle && windDirBadge && !windDirBadge.hidden) {
+            const r1 = windTitle.getBoundingClientRect();
+            const r2 = windDirBadge.getBoundingClientRect();
+            if (rectsOverlap(r1, r2)) overlaps.push('windTitle vs windDirectionBadge');
+        }
+
         const zeroCanvases = [];
         document.querySelectorAll('canvas').forEach((canvas) => {
             const rect = canvas.getBoundingClientRect();

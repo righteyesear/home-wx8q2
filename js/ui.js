@@ -358,6 +358,11 @@ function updateUI() {
         );
     }
 
+    updateWindDirectionUI(
+        weatherData?.windDirection,
+        weatherData?.windSpeed
+    );
+
     // Feels-like temperature (semantic data-tone instead of inline color/textShadow)
     const feelsLikeEl = document.getElementById('feelsLike');
     const fl = calculateFeelsLike(temp, summaryData.currentHumidity, weatherData?.windSpeed || 0);
@@ -458,4 +463,85 @@ function getUvLevel(uv) {
     if (uv >= 6) return { text: '強い', class: 'uv-high' };
     if (uv >= 3) return { text: '中程度', class: 'uv-moderate' };
     return { text: '弱い', class: 'uv-low' };
+}
+
+const WIND_CALM_THRESHOLD_MS = 0.3;
+const WIND_DIRECTIONS_16 = [
+    '北', '北北東', '北東', '東北東',
+    '東', '東南東', '南東', '南南東',
+    '南', '南南西', '南西', '西南西',
+    '西', '西北西', '北西', '北北西'
+];
+
+function formatWindDirection(degrees, windSpeed = null) {
+    const speed = windSpeed === null || windSpeed === undefined || windSpeed === ''
+        ? null
+        : Number(windSpeed);
+    const hasValidSpeed = speed !== null && Number.isFinite(speed);
+    const parsedDeg = degrees === null || degrees === undefined || degrees === ''
+        ? NaN
+        : Number(degrees);
+
+    if (hasValidSpeed && speed < WIND_CALM_THRESHOLD_MS) {
+        return {
+            isCalm: true,
+            label: '静穏',
+            fromDegrees: Number.isFinite(parsedDeg)
+                ? Math.round(((parsedDeg % 360) + 360) % 360) % 360
+                : null,
+            arrowDegrees: 0,
+            title: '静穏（ほぼ無風）',
+            ariaLabel: '風向 静穏（ほぼ無風）'
+        };
+    }
+
+    if (!Number.isFinite(parsedDeg)) return null;
+
+    const normalized = ((parsedDeg % 360) + 360) % 360;
+    const roundedDeg = Math.round(normalized) % 360;
+    const index = Math.round(normalized / 22.5) % 16;
+    const label = WIND_DIRECTIONS_16[index];
+    const oppositeLabel = WIND_DIRECTIONS_16[(index + 8) % 16];
+    // 気象アプリ標準: 矢印は風が流れていく向き（吹いてくる方角の +180°）を指す
+    const arrowDegrees = (normalized + 180) % 360;
+
+    return {
+        isCalm: false,
+        label,
+        fromDegrees: roundedDeg,
+        arrowDegrees,
+        title: `${label}の風（${roundedDeg}°・${label}から${oppositeLabel}へ）`,
+        ariaLabel: `風向 ${label}（${roundedDeg}度）`
+    };
+}
+
+function updateWindDirectionUI(degrees, windSpeed = null) {
+    if (typeof document === 'undefined') return;
+    const badge = document.getElementById('windDirectionBadge');
+    const textEl = document.getElementById('windDirectionText');
+    const arrowEl = document.getElementById('windDirectionArrow');
+    if (!badge || !textEl) return;
+
+    const info = formatWindDirection(degrees, windSpeed);
+    if (!info) {
+        badge.hidden = true;
+        textEl.textContent = '';
+        if (badge.dataset) delete badge.dataset.calm;
+        badge.removeAttribute?.('title');
+        badge.removeAttribute?.('aria-label');
+        return;
+    }
+
+    badge.hidden = false;
+    textEl.textContent = info.label;
+    if (badge.dataset) {
+        if (info.isCalm) badge.dataset.calm = 'true';
+        else delete badge.dataset.calm;
+    }
+    badge.setAttribute?.('title', info.title);
+    badge.setAttribute?.('aria-label', info.ariaLabel);
+
+    if (arrowEl?.style?.setProperty) {
+        arrowEl.style.setProperty('--wind-arrow-deg', `${info.arrowDegrees.toFixed(1)}deg`);
+    }
 }

@@ -126,8 +126,8 @@ async function _executeFetchAll() {
                 hourlyFreezingLevel: data.hourly?.freezing_level_height || [],
                 cloudCover: data.current?.cloud_cover ?? data.hourly?.cloud_cover?.[hour] ?? null,
                 visibility: data.current?.visibility ?? null,
-                windDirection: data.current?.wind_direction_10m ?? null,
-                windGusts: data.current?.wind_gusts_10m ?? null,
+                windDirection: data.current?.wind_direction_10m ?? data.hourly?.wind_direction_10m?.[hour] ?? null,
+                windGusts: data.current?.wind_gusts_10m ?? data.hourly?.wind_gusts_10m?.[hour] ?? null,
                 pressureMsl: data.current?.pressure_msl ?? null,
                 surfacePressure: data.current?.surface_pressure ?? data.current?.pressure_msl ?? null,
                 cape: data.hourly?.cape?.[hour] ?? null

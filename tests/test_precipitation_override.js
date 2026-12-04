@@ -80,6 +80,6 @@ assert.match(
     'mobile precipitation chart height must remain enlarged'
 );
 assert.match(indexHtml, /tokens\.css\?v=20261129a/);
-assert.match(indexHtml, /redesign\.css\?v=20261129a/);
+assert.match(indexHtml, /redesign\.css\?v=20261204a/);
 
 console.log('precipitation override tests: ok');

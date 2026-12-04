@@ -2,7 +2,7 @@
 // v20: Strict origin separation — never cache external live weather/alert APIs,
 // normalize same-origin JSON cache keys to prevent infinite Cache Storage growth.
 
-const CACHE_NAME = 'temp-monitor-v20';
+const CACHE_NAME = 'temp-monitor-v21';
 const APP_SHELL_ASSETS = [
     './',
     './index.html',
@@ -11,7 +11,7 @@ const APP_SHELL_ASSETS = [
     './icons/icon-192.png',
     './icons/icon-512.png',
     './css/tokens.css?v=20261129a',
-    './css/redesign.css?v=20261129a',
+    './css/redesign.css?v=20261204a',
     './css/report.css?v=20261129a',
     './js/config.js?v=20261129a',
     './js/notifications.js?v=20261129a',
@@ -19,8 +19,8 @@ const APP_SHELL_ASSETS = [
     './js/forecast.js?v=20261129a',
     './js/precipitation.js?v=20261129a',
     './js/moon.js?v=20261129a',
-    './js/ui.js?v=20261129a',
-    './js/weather-api.js?v=20261129a',
+    './js/ui.js?v=20261204a',
+    './js/weather-api.js?v=20261204a',
     './js/comments.js?v=20261129a',
     './js/charts.js?v=20261129a',
     './js/init.js?v=20261129a',

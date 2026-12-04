@@ -8,11 +8,20 @@ const RealDate = Date;
 const elements = new Map();
 
 function createElement() {
+    const attrs = {};
+    const cssProps = {};
     return {
         innerHTML: '',
         textContent: '',
+        hidden: false,
         dataset: {},
-        style: { setProperty() {} },
+        attributes: attrs,
+        setAttribute(name, value) { attrs[name] = String(value); },
+        removeAttribute(name) { delete attrs[name]; },
+        style: {
+            props: cssProps,
+            setProperty(name, value) { cssProps[name] = String(value); }
+        },
         classList: { add() {}, remove() {}, toggle() {} },
         offsetWidth: 1,
         parentElement: { style: {} },
@@ -209,5 +218,43 @@ context.updateUI();
 assert.strictEqual(elements.get('currentTemp').textContent, '0.0');
 assert.strictEqual(elements.get('todayLow').textContent, '0.0');
 assert.match(elements.get('dewPointBadge').textContent, /露点 -/);
+
+// Wind direction formatting & DOM badge tests
+const nw = context.formatWindDirection(315, 4.2);
+assert.strictEqual(nw.isCalm, false);
+assert.strictEqual(nw.label, '北西');
+assert.strictEqual(nw.fromDegrees, 315);
+assert.strictEqual(nw.arrowDegrees, 135);
+assert.match(nw.title, /北西の風（315°・北西から南東へ）/);
+
+const northWrap = context.formatWindDirection(359.7, 2.0);
+assert.strictEqual(northWrap.label, '北');
+assert.strictEqual(northWrap.fromDegrees, 0);
+assert(Math.abs(northWrap.arrowDegrees - 179.7) < 0.01);
+
+const nne = context.formatWindDirection(22.5, 3.1);
+assert.strictEqual(nne.label, '北北東');
+assert.strictEqual(nne.arrowDegrees, 202.5);
+
+const calm = context.formatWindDirection(90, 0.1);
+assert.strictEqual(calm.isCalm, true);
+assert.strictEqual(calm.label, '静穏');
+
+assert.strictEqual(context.formatWindDirection(null, 2.5), null);
+assert.strictEqual(context.formatWindDirection('', 2.5), null);
+
+context.updateWindDirectionUI(315, 4.2);
+assert.strictEqual(elements.get('windDirectionBadge').hidden, false);
+assert.strictEqual(elements.get('windDirectionText').textContent, '北西');
+assert.strictEqual(elements.get('windDirectionArrow').style.props['--wind-arrow-deg'], '135.0deg');
+assert.strictEqual(elements.get('windDirectionBadge').dataset.calm, undefined);
+
+context.updateWindDirectionUI(315, 0.1);
+assert.strictEqual(elements.get('windDirectionBadge').hidden, false);
+assert.strictEqual(elements.get('windDirectionText').textContent, '静穏');
+assert.strictEqual(elements.get('windDirectionBadge').dataset.calm, 'true');
+
+context.updateWindDirectionUI(null, 3.0);
+assert.strictEqual(elements.get('windDirectionBadge').hidden, true);
 
 console.log('critical weather tests: ok');

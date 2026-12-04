@@ -919,7 +919,8 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 6px;
+        flex-wrap: wrap;
+        gap: 4px 6px;
         min-block-size: 22px;
     }
 
@@ -928,6 +929,8 @@
         align-items: center;
         gap: 6px;
         min-inline-size: 0;
+        flex-shrink: 0;
+        white-space: nowrap;
         color: var(--ui-text-muted);
         font-size: var(--text-sm);
         font-weight: 650;
@@ -983,6 +986,82 @@
     .uv-badge.uv-high { color: var(--ui-warm); }
     .uv-badge.uv-very-high { color: var(--ui-danger); }
     .uv-badge.uv-extreme { color: var(--ui-extreme); }
+
+    /* Wind Direction Badge (Meteorological Vector Arrow + 16-Point Cardinal) */
+    .wind-dir-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        flex-shrink: 0;
+        padding: 2px 8px 2px 3px;
+        border-radius: var(--ui-radius-pill);
+        border: 1px solid var(--ui-border);
+        background: var(--ui-surface-inset);
+        color: var(--ui-text-subtle);
+        font-size: 0.75rem;
+        font-weight: 650;
+        line-height: 1.2;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+        overflow: visible;
+    }
+
+    .wind-dir-badge[hidden] {
+        display: none;
+    }
+
+    .wind-dir-dial {
+        inline-size: 18px;
+        block-size: 18px;
+        border-radius: 50%;
+        border: 1px solid var(--ui-accent-border);
+        background: var(--ui-accent-soft);
+        color: var(--ui-accent);
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+    }
+
+    .wind-dir-arrow {
+        inline-size: 11px;
+        block-size: 11px;
+        display: block;
+        fill: currentColor;
+        transform: rotate(var(--wind-arrow-deg, 0deg));
+        transform-origin: center;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .wind-dir-arrow {
+            transition: transform var(--dur-base) var(--ease-out);
+        }
+    }
+
+    .wind-dir-text {
+        line-height: 1.2;
+    }
+
+    .wind-dir-badge[data-calm="true"] {
+        color: var(--ui-text-muted);
+    }
+
+    .wind-dir-badge[data-calm="true"] .wind-dir-dial {
+        border-color: var(--ui-border);
+        background: var(--ui-surface-soft);
+        color: var(--ui-text-muted);
+    }
+
+    .wind-dir-badge[data-calm="true"] .wind-dir-arrow {
+        display: none;
+    }
+
+    .wind-dir-badge[data-calm="true"] .wind-dir-dial::after {
+        content: "";
+        inline-size: 5px;
+        block-size: 5px;
+        border-radius: 50%;
+        background: currentColor;
+    }
 
     /* Comment Card (Immediate Action Guidance) */
     .comment-card {
@@ -1779,6 +1858,8 @@
         .settings-row-btn,
         .segmented-tabs,
         .chart-range-selector,
+        .wind-dir-badge,
+        .wind-dir-dial,
         .app-toast {
             border: 1px solid CanvasText;
             box-shadow: none;

@@ -46,7 +46,7 @@
 
     <!-- Unified Design System (Zero legacy css/main.css) -->
     <link rel="stylesheet" href="css/tokens.css?v=20261129a">
-    <link rel="stylesheet" href="css/redesign.css?v=20261129a">
+    <link rel="stylesheet" href="css/redesign.css?v=20261204a">
 
     <!-- Chart.js & Date Adapter (Deferred, SRI-verified; unused zoom/hammerjs removed) -->
     <script defer src="https://cdn.jsdelivr.net/npm/chart.js" referrerpolicy="no-referrer"></script>
@@ -317,6 +317,14 @@
                                     </svg>
                                 </span>
                                 <span>風速*</span>
+                            </span>
+                            <span id="windDirectionBadge" class="stat-sub-meta wind-dir-badge" hidden>
+                                <span class="wind-dir-dial" aria-hidden="true">
+                                    <svg id="windDirectionArrow" class="wind-dir-arrow" viewBox="0 0 16 16" aria-hidden="true">
+                                        <path d="M8 2.2 12.2 13.4 8 10.9 3.8 13.4Z" />
+                                    </svg>
+                                </span>
+                                <span id="windDirectionText" class="wind-dir-text"></span>
                             </span>
                         </div>
                         <div class="stat-value">
@@ -696,8 +704,8 @@
     <script defer src="js/forecast.js?v=20261129a"></script>
     <script defer src="js/precipitation.js?v=20261129a"></script>
     <script defer src="js/moon.js?v=20261129a"></script>
-    <script defer src="js/ui.js?v=20261129a"></script>
-    <script defer src="js/weather-api.js?v=20261129a"></script>
+    <script defer src="js/ui.js?v=20261204a"></script>
+    <script defer src="js/weather-api.js?v=20261204a"></script>
     <script defer src="js/comments.js?v=20261129a"></script>
     <script defer src="js/charts.js?v=20261129a"></script>
     <script defer src="js/init.js?v=20261129a"></script>
