@@ -7,23 +7,23 @@
     "end_date": "2026-12-06",
     "label": "2026年 第49週（11/30 〜 12/6）"
   },
-  "generated_at": "2026-12-06T20:51:54.370915+09:00",
+  "generated_at": "2026-12-07T11:52:51.128973+09:00",
   "sections": {
     "summary": {
       "title": "週間サマリー",
-      "ai_comment": "",
+      "ai_comment": "2026年 第49週（11/30 〜 12/6）は、前半平均9.8℃から後半12.3℃へ上昇し、日ごとの振れは中程度でした。期間平均は12.0℃、最高18.7℃（12/1）、最低4.2℃（11/30）です。位置づけは前週比+1.0℃、前年同期比+2.6℃、過去同時期平均との差+1.7℃。日較差10℃以上の日が2日ありました。総じて、直前期・前年・同時期平均との差の複数軸が高温側でそろった週でした。",
       "highlights": [
         "最高気温 18.7℃",
         "最低気温 4.2℃",
-        "前週比 +0.9℃",
-        "前年比 +2.5℃"
+        "前週比 +1.0℃",
+        "前年比 +2.6℃"
       ]
     },
     "statistics": {
       "title": "週間統計",
       "days": 7,
-      "avg_temp": 11.9,
-      "avg_temp_stdev": 1.7,
+      "avg_temp": 12.0,
+      "avg_temp_stdev": 1.8,
       "max_temp": 18.7,
       "max_temp_date": "2026/12/01",
       "avg_high": 16.3,
@@ -31,8 +31,8 @@
       "min_temp_date": "2026/11/30",
       "avg_low": 7.5,
       "avg_daily_range": 8.8,
-      "prev_week_diff": 0.9,
-      "prev_year_diff": 2.5
+      "prev_week_diff": 1.0,
+      "prev_year_diff": 2.6
     },
     "daily_data": [
       {
@@ -88,7 +88,7 @@
         "weekday": "日",
         "high": 14.7,
         "low": 10.5,
-        "avg": 12.8,
+        "avg": 13.0,
         "range": 4.2
       }
     ],
@@ -108,16 +108,16 @@
         "avg_low": 5.0,
         "avg_daily_range": 8.8
       },
-      "avg_temp_diff": 2.5,
+      "avg_temp_diff": 2.6,
       "max_temp_diff": -0.2,
       "min_temp_diff": 3.2,
       "avg_daily_range_diff": 0.0,
-      "ai_comment": ""
+      "ai_comment": "同じ第49週を比べられる2024〜2026年の3期間では高温側1位です。比較できる他2期間の同時期平均9.8℃に対して+2.2℃です。比較対象全体の平均気温は8.9〜12.0℃の幅で、今回がその上限です。平均は前年同期より+2.6℃、最高値は-0.2℃、最低値は+3.2℃、平均日較差は+0.0℃。前年との差は最高値より最低値側で大きく、夜間・朝方の温度水準の違いが平均を押し動かしています。さらに直前4週の平均12.7℃と比べると-0.7℃で、単一の前年だけでなく直近推移の中でも気温が0.7℃やや低い状態です。"
     },
     "baseline": {
       "title": "2年平均との比較",
       "baseline_avg": 10.3,
-      "current_deviation": 1.6,
+      "current_deviation": 1.7,
       "years_count": 2
     },
     "events": {
@@ -339,7 +339,7 @@
             "low": 3.6
           },
           "12": {
-            "avg": 12.5,
+            "avg": 12.6,
             "high": 18.7,
             "low": 4.9
           }
@@ -347,7 +347,7 @@
       }
     },
     "trend_analysis": {
-      "ai_comment": ""
+      "ai_comment": "平均気温の底は11/30の8.7℃、山は12/3の13.8℃でした。前半平均9.8℃から後半12.3℃へ上昇し、日ごとの振れは中程度でした。最大上昇は11/30→12/1の+2.1℃、最大低下は12/4→12/5の-1.6℃です。日平均の標準偏差は1.6℃、前日からの平均変化幅は1.4℃で、期間内の変動性は中程度でした。温度基準で見ると日較差10℃以上の日が2日ありました。"
     }
   },
   "chart_data": {
@@ -386,7 +386,7 @@
         13.8,
         13.3,
         11.7,
-        12.8
+        13.0
       ]
     },
     "prev_year_comparison": {
@@ -406,7 +406,7 @@
         13.8,
         13.3,
         11.7,
-        12.8
+        13.0
       ],
       "last_year": [
         10.4,
@@ -471,7 +471,7 @@
         3.5,
         3.0,
         1.4,
-        2.5
+        2.7
       ],
       "baseline_avg": 10.3
     }
@@ -480,11 +480,11 @@
     "context_version": "3.2",
     "daily_pattern": {
       "opening_avg": 9.75,
-      "closing_avg": 12.25,
-      "front_to_back_change": 2.5,
-      "linear_slope_per_day": 0.532,
-      "daily_avg_stdev": 1.61,
-      "mean_absolute_day_change": 1.38,
+      "closing_avg": 12.35,
+      "front_to_back_change": 2.6,
+      "linear_slope_per_day": 0.554,
+      "daily_avg_stdev": 1.63,
+      "mean_absolute_day_change": 1.42,
       "largest_rise": {
         "change": 2.1000000000000014,
         "from_date": "2026/11/30",
@@ -542,12 +542,12 @@
         2026
       ],
       "peer_average": 9.75,
-      "deviation_from_peer_average": 2.15,
+      "deviation_from_peer_average": 2.25,
       "rank_warmest": 1,
       "rank_coldest": 3,
       "sample_min": 8.9,
-      "sample_max": 11.9,
-      "sample_stdev": 1.23
+      "sample_max": 12.0,
+      "sample_stdev": 1.27
     },
     "recent_history": {
       "previous_periods": [
@@ -594,18 +594,19 @@
       ],
       "previous_period_count": 4,
       "previous_period_mean": 12.65,
-      "difference_from_previous_period_mean": -0.75
+      "difference_from_previous_period_mean": -0.65
     }
   },
   "analysis_meta": {
-    "source": "draft",
-    "analysis_available": false,
+    "source": "local",
+    "analysis_available": true,
     "protocol_version": "3.2",
-    "generated_at": "2026-12-06T20:51:54.404087+09:00",
-    "data_fingerprint": "dc89d465cfd82f8ba390",
-    "period_closed": false,
+    "generated_at": "2026-12-07T11:52:51.161285+09:00",
+    "data_fingerprint": "94e87e8d1482e42b0e0f",
+    "period_closed": true,
     "coverage_complete": true,
     "observed_days": 7,
-    "expected_days": 7
+    "expected_days": 7,
+    "fallback_reason": "ServerError"
   }
 }

@@ -15,9 +15,9 @@
       "period": "2026-W49",
       "label": "11/30 〜 12/06",
       "file": "weekly/2026-W49.json",
-      "is_final": false,
-      "analysis_available": false,
-      "status": "draft",
+      "is_final": true,
+      "analysis_available": true,
+      "status": "final",
       "coverage_complete": true,
       "observed_days": 7,
       "expected_days": 7
@@ -1950,5 +1950,5 @@
       "expected_days": 31
     }
   ],
-  "updated_at": "2026-12-07T11:33:47.092444+09:00"
+  "updated_at": "2026-12-07T11:53:05.801860+09:00"
 }
