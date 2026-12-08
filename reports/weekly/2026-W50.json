@@ -7,7 +7,7 @@
     "end_date": "2026-12-13",
     "label": "2026年 第50週（12/7 〜 12/13）"
   },
-  "generated_at": "2026-12-08T18:21:53.256520+09:00",
+  "generated_at": "2026-12-08T21:21:30.607163+09:00",
   "sections": {
     "summary": {
       "title": "週間サマリー",
@@ -15,15 +15,15 @@
       "highlights": [
         "最高気温 20.0℃",
         "最低気温 12.0℃",
-        "前週比 +1.8℃",
-        "前年比 +5.8℃"
+        "前週比 +1.9℃",
+        "前年比 +5.9℃"
       ]
     },
     "statistics": {
       "title": "週間統計",
       "days": 2,
-      "avg_temp": 13.8,
-      "avg_temp_stdev": 1.8,
+      "avg_temp": 13.9,
+      "avg_temp_stdev": 1.9,
       "max_temp": 20.0,
       "max_temp_date": "2026/12/08",
       "avg_high": 16.9,
@@ -31,8 +31,8 @@
       "min_temp_date": "2026/12/07",
       "avg_low": 12.0,
       "avg_daily_range": 5.0,
-      "prev_week_diff": 1.8,
-      "prev_year_diff": 5.8
+      "prev_week_diff": 1.9,
+      "prev_year_diff": 5.9
     },
     "daily_data": [
       {
@@ -48,7 +48,7 @@
         "weekday": "火",
         "high": 20.0,
         "low": 12.0,
-        "avg": 15.1,
+        "avg": 15.3,
         "range": 8.0
       }
     ],
@@ -68,7 +68,7 @@
         "avg_low": 3.3,
         "avg_daily_range": 9.5
       },
-      "avg_temp_diff": 5.8,
+      "avg_temp_diff": 5.9,
       "max_temp_diff": 4.6,
       "min_temp_diff": 10.6,
       "avg_daily_range_diff": -4.5,
@@ -77,7 +77,7 @@
     "baseline": {
       "title": "2年平均との比較",
       "baseline_avg": 7.7,
-      "current_deviation": 6.1,
+      "current_deviation": 6.2,
       "years_count": 2
     },
     "events": {
@@ -299,7 +299,7 @@
             "low": 3.6
           },
           "12": {
-            "avg": 12.8,
+            "avg": 12.9,
             "high": 20.0,
             "low": 4.9
           }
@@ -326,7 +326,7 @@
       ],
       "avgs": [
         12.6,
-        15.1
+        15.3
       ]
     },
     "prev_year_comparison": {
@@ -336,7 +336,7 @@
       ],
       "this_year": [
         12.6,
-        15.1
+        15.3
       ],
       "last_year": [
         7.2,
@@ -381,7 +381,7 @@
       ],
       "deviations": [
         4.9,
-        7.4
+        7.6
       ],
       "baseline_avg": 7.7
     }
@@ -390,24 +390,24 @@
     "context_version": "3.2",
     "daily_pattern": {
       "opening_avg": 12.6,
-      "closing_avg": 15.1,
-      "front_to_back_change": 2.5,
-      "linear_slope_per_day": 2.5,
-      "daily_avg_stdev": 1.25,
-      "mean_absolute_day_change": 2.5,
+      "closing_avg": 15.3,
+      "front_to_back_change": 2.7,
+      "linear_slope_per_day": 2.7,
+      "daily_avg_stdev": 1.35,
+      "mean_absolute_day_change": 2.7,
       "largest_rise": {
-        "change": 2.5,
+        "change": 2.700000000000001,
         "from_date": "2026/12/07",
         "to_date": "2026/12/08"
       },
       "largest_drop": {
-        "change": 2.5,
+        "change": 2.700000000000001,
         "from_date": "2026/12/07",
         "to_date": "2026/12/08"
       },
       "warmest_average_day": {
         "date": "2026/12/08",
-        "value": 15.1
+        "value": 15.3
       },
       "coolest_average_day": {
         "date": "2026/12/07",
@@ -452,12 +452,12 @@
         2026
       ],
       "peer_average": 7.3,
-      "deviation_from_peer_average": 6.5,
+      "deviation_from_peer_average": 6.6,
       "rank_warmest": 1,
       "rank_coldest": 3,
       "sample_min": 6.9,
-      "sample_max": 13.8,
-      "sample_stdev": 3.08
+      "sample_max": 13.9,
+      "sample_stdev": 3.13
     },
     "recent_history": {
       "previous_periods": [
@@ -504,15 +504,15 @@
       ],
       "previous_period_count": 4,
       "previous_period_mean": 11.72,
-      "difference_from_previous_period_mean": 2.08
+      "difference_from_previous_period_mean": 2.18
     }
   },
   "analysis_meta": {
     "source": "draft",
     "analysis_available": false,
     "protocol_version": "3.2",
-    "generated_at": "2026-12-08T18:21:53.283513+09:00",
-    "data_fingerprint": "7d5d24c3acfccc3e044f",
+    "generated_at": "2026-12-08T21:21:30.624143+09:00",
+    "data_fingerprint": "1cbf9cdadb55d57e494f",
     "period_closed": false,
     "coverage_complete": false,
     "observed_days": 2,
