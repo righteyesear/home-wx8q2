@@ -7,7 +7,7 @@
     "end_date": "2026-12-13",
     "label": "2026年 第50週（12/7 〜 12/13）"
   },
-  "generated_at": "2026-12-09T12:20:31.736530+09:00",
+  "generated_at": "2026-12-09T14:44:33.339859+09:00",
   "sections": {
     "summary": {
       "title": "週間サマリー",
@@ -56,7 +56,7 @@
         "weekday": "水",
         "high": 13.3,
         "low": 10.6,
-        "avg": 11.6,
+        "avg": 11.5,
         "range": 2.7
       }
     ],
@@ -338,7 +338,7 @@
       "avgs": [
         12.6,
         15.2,
-        11.6
+        11.5
       ]
     },
     "prev_year_comparison": {
@@ -350,7 +350,7 @@
       "this_year": [
         12.6,
         15.2,
-        11.6
+        11.5
       ],
       "last_year": [
         7.2,
@@ -399,7 +399,7 @@
       "deviations": [
         4.9,
         7.5,
-        3.9
+        3.8
       ],
       "baseline_avg": 7.7
     }
@@ -408,18 +408,18 @@
     "context_version": "3.2",
     "daily_pattern": {
       "opening_avg": 12.6,
-      "closing_avg": 11.6,
-      "front_to_back_change": -1.0,
-      "linear_slope_per_day": -0.5,
-      "daily_avg_stdev": 1.52,
-      "mean_absolute_day_change": 3.1,
+      "closing_avg": 11.5,
+      "front_to_back_change": -1.1,
+      "linear_slope_per_day": -0.55,
+      "daily_avg_stdev": 1.55,
+      "mean_absolute_day_change": 3.15,
       "largest_rise": {
         "change": 2.5999999999999996,
         "from_date": "2026/12/07",
         "to_date": "2026/12/08"
       },
       "largest_drop": {
-        "change": -3.5999999999999996,
+        "change": -3.6999999999999993,
         "from_date": "2026/12/08",
         "to_date": "2026/12/09"
       },
@@ -429,7 +429,7 @@
       },
       "coolest_average_day": {
         "date": "2026/12/09",
-        "value": 11.6
+        "value": 11.5
       },
       "days_high_35_or_more": 0,
       "days_high_30_or_more": 0,
@@ -529,8 +529,8 @@
     "source": "draft",
     "analysis_available": false,
     "protocol_version": "3.2",
-    "generated_at": "2026-12-09T12:20:31.753687+09:00",
-    "data_fingerprint": "a7bb34fc5346d3559186",
+    "generated_at": "2026-12-09T14:44:33.373078+09:00",
+    "data_fingerprint": "53323b851702bb15f187",
     "period_closed": false,
     "coverage_complete": false,
     "observed_days": 3,
