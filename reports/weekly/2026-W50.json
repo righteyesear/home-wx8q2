@@ -7,7 +7,7 @@
     "end_date": "2026-12-13",
     "label": "2026年 第50週（12/7 〜 12/13）"
   },
-  "generated_at": "2026-12-11T14:52:59.558785+09:00",
+  "generated_at": "2026-12-11T15:20:52.094584+09:00",
   "sections": {
     "summary": {
       "title": "週間サマリー",
@@ -23,7 +23,7 @@
       "title": "週間統計",
       "days": 5,
       "avg_temp": 11.1,
-      "avg_temp_stdev": 2.9,
+      "avg_temp_stdev": 2.8,
       "max_temp": 20.0,
       "max_temp_date": "2026/12/08",
       "avg_high": 13.9,
@@ -72,7 +72,7 @@
         "weekday": "金",
         "high": 12.9,
         "low": 6.0,
-        "avg": 8.7,
+        "avg": 8.9,
         "range": 6.9
       }
     ],
@@ -362,7 +362,7 @@
         15.2,
         10.8,
         8.2,
-        8.7
+        8.9
       ]
     },
     "prev_year_comparison": {
@@ -378,7 +378,7 @@
         15.2,
         10.8,
         8.2,
-        8.7
+        8.9
       ],
       "last_year": [
         7.2,
@@ -435,7 +435,7 @@
         7.5,
         3.1,
         0.5,
-        1.0
+        1.2
       ],
       "baseline_avg": 7.7
     }
@@ -444,11 +444,11 @@
     "context_version": "3.2",
     "daily_pattern": {
       "opening_avg": 12.6,
-      "closing_avg": 8.7,
-      "front_to_back_change": -3.9,
-      "linear_slope_per_day": -1.48,
-      "daily_avg_stdev": 2.58,
-      "mean_absolute_day_change": 2.52,
+      "closing_avg": 8.9,
+      "front_to_back_change": -3.7,
+      "linear_slope_per_day": -1.44,
+      "daily_avg_stdev": 2.55,
+      "mean_absolute_day_change": 2.58,
       "largest_rise": {
         "change": 2.5999999999999996,
         "from_date": "2026/12/07",
@@ -565,8 +565,8 @@
     "source": "draft",
     "analysis_available": false,
     "protocol_version": "3.2",
-    "generated_at": "2026-12-11T14:52:59.583950+09:00",
-    "data_fingerprint": "4ca34fcdf8b726d4dcc5",
+    "generated_at": "2026-12-11T15:20:52.121785+09:00",
+    "data_fingerprint": "f668d2419d221b20d797",
     "period_closed": false,
     "coverage_complete": false,
     "observed_days": 5,
