@@ -7,7 +7,7 @@
     "end_date": "2026-12-13",
     "label": "2026年 第50週（12/7 〜 12/13）"
   },
-  "generated_at": "2026-12-12T03:20:32.118159+09:00",
+  "generated_at": "2026-12-12T06:20:41.012770+09:00",
   "sections": {
     "summary": {
       "title": "週間サマリー",
@@ -80,7 +80,7 @@
         "weekday": "土",
         "high": 10.6,
         "low": 10.0,
-        "avg": 10.2,
+        "avg": 10.3,
         "range": 0.6
       }
     ],
@@ -374,7 +374,7 @@
         10.8,
         8.2,
         9.9,
-        10.2
+        10.3
       ]
     },
     "prev_year_comparison": {
@@ -392,7 +392,7 @@
         10.8,
         8.2,
         9.9,
-        10.2
+        10.3
       ],
       "last_year": [
         7.2,
@@ -453,7 +453,7 @@
         3.1,
         0.5,
         2.2,
-        2.5
+        2.6
       ],
       "baseline_avg": 7.7
     }
@@ -462,11 +462,11 @@
     "context_version": "3.2",
     "daily_pattern": {
       "opening_avg": 13.9,
-      "closing_avg": 10.05,
-      "front_to_back_change": -3.85,
-      "linear_slope_per_day": -0.871,
-      "daily_avg_stdev": 2.23,
-      "mean_absolute_day_change": 2.32,
+      "closing_avg": 10.1,
+      "front_to_back_change": -3.8,
+      "linear_slope_per_day": -0.857,
+      "daily_avg_stdev": 2.22,
+      "mean_absolute_day_change": 2.34,
       "largest_rise": {
         "change": 2.5999999999999996,
         "from_date": "2026/12/07",
@@ -583,8 +583,8 @@
     "source": "draft",
     "analysis_available": false,
     "protocol_version": "3.2",
-    "generated_at": "2026-12-12T03:20:32.151299+09:00",
-    "data_fingerprint": "f1de178a5418b92114d7",
+    "generated_at": "2026-12-12T06:20:41.037444+09:00",
+    "data_fingerprint": "c4380d1642c6b4ed1073",
     "period_closed": false,
     "coverage_complete": false,
     "observed_days": 6,
