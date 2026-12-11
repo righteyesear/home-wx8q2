@@ -7,7 +7,7 @@
     "end_date": "2026-12-13",
     "label": "2026年 第50週（12/7 〜 12/13）"
   },
-  "generated_at": "2026-12-12T06:20:41.012770+09:00",
+  "generated_at": "2026-12-12T08:26:12.109136+09:00",
   "sections": {
     "summary": {
       "title": "週間サマリー",
@@ -78,10 +78,10 @@
       {
         "date": "2026/12/12",
         "weekday": "土",
-        "high": 10.6,
+        "high": 10.8,
         "low": 10.0,
         "avg": 10.3,
-        "range": 0.6
+        "range": 0.8
       }
     ],
     "comparison": {
@@ -358,7 +358,7 @@
         13.3,
         9.4,
         13.0,
-        10.6
+        10.8
       ],
       "lows": [
         12.0,
@@ -409,7 +409,7 @@
         13.3,
         9.4,
         13.0,
-        10.6
+        10.8
       ],
       "last_year_high": [
         13.9,
@@ -583,8 +583,8 @@
     "source": "draft",
     "analysis_available": false,
     "protocol_version": "3.2",
-    "generated_at": "2026-12-12T06:20:41.037444+09:00",
-    "data_fingerprint": "c4380d1642c6b4ed1073",
+    "generated_at": "2026-12-12T08:26:12.138809+09:00",
+    "data_fingerprint": "525bae7f3986cbff3226",
     "period_closed": false,
     "coverage_complete": false,
     "observed_days": 6,
