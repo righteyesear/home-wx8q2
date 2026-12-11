@@ -8,7 +8,7 @@
       "analysis_available": false,
       "status": "draft",
       "coverage_complete": false,
-      "observed_days": 5,
+      "observed_days": 6,
       "expected_days": 7
     },
     {
@@ -1950,5 +1950,5 @@
       "expected_days": 31
     }
   ],
-  "updated_at": "2026-12-11T21:20:42.328352+09:00"
+  "updated_at": "2026-12-12T00:20:50.928412+09:00"
 }
