@@ -1,18 +1,18 @@
 {
-  "generated_at": "2026-12-13T05:30:10.670706+09:00",
-  "advice": "今朝は昨日や最近の同時期と比べて冷え込みが一段と強まり、底冷えのする朝となっています。日陰にある自宅外の個人センサーでは5.9℃を観測し、昨日の同じ時刻より4.3℃低く、最近の未明の平均と比べても3.9℃低い水準です。\n\n直近3時間の下降は7時ごろに底を打ち、広域の予想では10時にかけて8℃台半ばまで持ち直す見通しです。ただ、気象庁の予報は日中はくもりで夜遅くに雨となっており、日差しが限られる分だけ昨日（最高14.7℃）ほどの暖かさには戻らないとみられます。この先1時間は雨が降る気配がなく、風も穏やかに推移する見込みです。\n\n早朝に外へ出る際は、マフラーなどで首元をしっかり保温する服装が適しています。昼間は傘なしでも過ごせますが、18時以降は降水確率が60％に上がるため、夜遅くまで外出する予定がある方は折りたたみ傘を携帯してください。",
+  "generated_at": "2026-12-13T06:59:53.721370+09:00",
+  "advice": "屋外の日陰にある個人センサーは現在6.3℃で、昨日より4.0℃低い状態です。計算上の体感温度（参考値）も同じく6.3℃で気温との差はありませんが、湿度が89％と高く冷たい湿り気があります。なお、広域の風データが取得できていないため、実際の風次第ではさらに肌寒く感じられそうです。\n\n直近3時間はわずかに下降していましたが、ここ1時間は下げ止まり、この先も少しずつ持ち直す動きです。ただ、気象庁の予報は日中もくもりのため、日差しによる十分な暖まりは期待しにくいとみられます。当面の1時間は雨の気配がないものの、夜遅くには雨へ変わる見通しです。\n\n外気温が低いため、暖房を使う室内では窓際の冷えや結露に気をつけつつ室温を保つと快適です。外出時は風を通しにくい上着に手袋を合わせると、手先まで冷えを防げます。18時以降は降水確率が60％へ高まるため、夜まで外出する際は雨具を携行してください。",
   "model": "gemini-4-hydrogen",
   "analysis_status": "ok",
   "source_status": {
     "spreadsheet_error": null,
-    "weather_error": null,
+    "weather_error": "429 Client Error: Too Many Requests for url: https://api.open-meteo.com/v1/forecast?latitude=35.7727&longitude=139.868&current=weather_code,temperature_2m,relative_humidity_2m,dew_point_2m,apparent_temperature,precipitation,rain,showers,snowfall,cloud_cover,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,uv_index,is_day&hourly=weather_code,temperature_2m,relative_humidity_2m,dew_point_2m,apparent_temperature,precipitation_probability,precipitation,rain,showers,snowfall,cloud_cover,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,temperature_850hPa,temperature_925hPa,wet_bulb_temperature_2m,freezing_level_height,cape,soil_temperature_0cm,direct_radiation,diffuse_radiation,et0_fao_evapotranspiration&daily=sunrise,sunset,sunshine_duration,uv_index_max,temperature_2m_max,temperature_2m_min,precipitation_sum,rain_sum,showers_sum,snowfall_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,shortwave_radiation_sum&forecast_days=2&timezone=Asia/Tokyo&wind_speed_unit=ms",
     "jma_forecast_error": null,
     "jma_error": null,
     "rain_nowcast_error": null
   },
   "data_summary": {
-    "outdoor_temp": 5.9,
-    "weather_temp": 6.0,
+    "outdoor_temp": 6.3,
+    "weather_temp": null,
     "weather": "快晴",
     "alerts_count": 0
   }
