@@ -7,7 +7,7 @@
     "end_date": "2026-12-13",
     "label": "2026年 第50週（12/7 〜 12/13）"
   },
-  "generated_at": "2026-12-13T18:20:12.422703+09:00",
+  "generated_at": "2026-12-13T21:20:11.603340+09:00",
   "sections": {
     "summary": {
       "title": "週間サマリー",
@@ -601,7 +601,7 @@
     "source": "draft",
     "analysis_available": false,
     "protocol_version": "3.2",
-    "generated_at": "2026-12-13T18:20:12.447173+09:00",
+    "generated_at": "2026-12-13T21:20:11.622480+09:00",
     "data_fingerprint": "11e80dec40c2ed51dc7c",
     "period_closed": false,
     "coverage_complete": true,
