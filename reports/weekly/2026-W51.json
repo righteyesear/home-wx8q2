@@ -7,7 +7,7 @@
     "end_date": "2026-12-20",
     "label": "2026年 第51週（12/14 〜 12/20）"
   },
-  "generated_at": "2026-12-14T06:20:26.178469+09:00",
+  "generated_at": "2026-12-14T06:29:57.331170+09:00",
   "sections": {
     "summary": {
       "title": "週間サマリー",
@@ -485,7 +485,7 @@
     "source": "draft",
     "analysis_available": false,
     "protocol_version": "3.2",
-    "generated_at": "2026-12-14T06:20:26.200424+09:00",
+    "generated_at": "2026-12-14T06:29:57.356075+09:00",
     "data_fingerprint": "a014fed038a8ccee47fd",
     "period_closed": false,
     "coverage_complete": false,
