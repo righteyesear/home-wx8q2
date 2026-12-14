@@ -7,13 +7,13 @@
     "end_date": "2026-12-20",
     "label": "2026年 第51週（12/14 〜 12/20）"
   },
-  "generated_at": "2026-12-14T09:20:28.113614+09:00",
+  "generated_at": "2026-12-14T12:20:37.904584+09:00",
   "sections": {
     "summary": {
       "title": "週間サマリー",
       "ai_comment": "",
       "highlights": [
-        "最高気温 8.5℃",
+        "最高気温 8.6℃",
         "最低気温 7.4℃",
         "前週比 -3.1℃",
         "前年比 +0.7℃"
@@ -24,13 +24,13 @@
       "days": 1,
       "avg_temp": 7.9,
       "avg_temp_stdev": 0,
-      "max_temp": 8.5,
+      "max_temp": 8.6,
       "max_temp_date": "2026/12/14",
-      "avg_high": 8.5,
+      "avg_high": 8.6,
       "min_temp": 7.4,
       "min_temp_date": "2026/12/14",
       "avg_low": 7.4,
-      "avg_daily_range": 1.1,
+      "avg_daily_range": 1.2,
       "prev_week_diff": -3.1,
       "prev_year_diff": 0.7
     },
@@ -38,10 +38,10 @@
       {
         "date": "2026/12/14",
         "weekday": "月",
-        "high": 8.5,
+        "high": 8.6,
         "low": 7.4,
         "avg": 7.9,
-        "range": 1.1
+        "range": 1.2
       }
     ],
     "comparison": {
@@ -61,9 +61,9 @@
         "avg_daily_range": 8.3
       },
       "avg_temp_diff": 0.7,
-      "max_temp_diff": -4.6,
+      "max_temp_diff": -4.5,
       "min_temp_diff": 5.3,
-      "avg_daily_range_diff": -7.2,
+      "avg_daily_range_diff": -7.1,
       "ai_comment": ""
     },
     "baseline": {
@@ -308,7 +308,7 @@
         "12/14(月)"
       ],
       "highs": [
-        8.5
+        8.6
       ],
       "lows": [
         7.4
@@ -334,7 +334,7 @@
         7.8
       ],
       "this_year_high": [
-        8.5
+        8.6
       ],
       "last_year_high": [
         7.7,
@@ -485,8 +485,8 @@
     "source": "draft",
     "analysis_available": false,
     "protocol_version": "3.2",
-    "generated_at": "2026-12-14T09:20:28.146985+09:00",
-    "data_fingerprint": "b153ff35562f802c2f2e",
+    "generated_at": "2026-12-14T12:20:37.933178+09:00",
+    "data_fingerprint": "e5ee4ff13334d60e2d83",
     "period_closed": false,
     "coverage_complete": false,
     "observed_days": 1,
