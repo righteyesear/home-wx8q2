@@ -7,7 +7,7 @@
     "end_date": "2026-12-20",
     "label": "2026年 第51週（12/14 〜 12/20）"
   },
-  "generated_at": "2026-12-15T18:19:26.964395+09:00",
+  "generated_at": "2026-12-15T21:00:41.346151+09:00",
   "sections": {
     "summary": {
       "title": "週間サマリー",
@@ -23,7 +23,7 @@
       "title": "週間統計",
       "days": 2,
       "avg_temp": 8.1,
-      "avg_temp_stdev": 0.1,
+      "avg_temp_stdev": 0.2,
       "max_temp": 9.3,
       "max_temp_date": "2026/12/15",
       "avg_high": 9.1,
@@ -48,7 +48,7 @@
         "weekday": "火",
         "high": 9.3,
         "low": 7.0,
-        "avg": 8.0,
+        "avg": 7.9,
         "range": 2.3
       }
     ],
@@ -326,7 +326,7 @@
       ],
       "avgs": [
         8.2,
-        8.0
+        7.9
       ]
     },
     "prev_year_comparison": {
@@ -336,7 +336,7 @@
       ],
       "this_year": [
         8.2,
-        8.0
+        7.9
       ],
       "last_year": [
         5.0,
@@ -381,7 +381,7 @@
       ],
       "deviations": [
         1.4,
-        1.2
+        1.1
       ],
       "baseline_avg": 6.8
     }
@@ -390,18 +390,18 @@
     "context_version": "3.2",
     "daily_pattern": {
       "opening_avg": 8.2,
-      "closing_avg": 8.0,
-      "front_to_back_change": -0.2,
-      "linear_slope_per_day": -0.2,
-      "daily_avg_stdev": 0.1,
-      "mean_absolute_day_change": 0.2,
+      "closing_avg": 7.9,
+      "front_to_back_change": -0.3,
+      "linear_slope_per_day": -0.3,
+      "daily_avg_stdev": 0.15,
+      "mean_absolute_day_change": 0.3,
       "largest_rise": {
-        "change": -0.1999999999999993,
+        "change": -0.29999999999999893,
         "from_date": "2026/12/14",
         "to_date": "2026/12/15"
       },
       "largest_drop": {
-        "change": -0.1999999999999993,
+        "change": -0.29999999999999893,
         "from_date": "2026/12/14",
         "to_date": "2026/12/15"
       },
@@ -411,7 +411,7 @@
       },
       "coolest_average_day": {
         "date": "2026/12/15",
-        "value": 8.0
+        "value": 7.9
       },
       "days_high_35_or_more": 0,
       "days_high_30_or_more": 0,
@@ -511,8 +511,8 @@
     "source": "draft",
     "analysis_available": false,
     "protocol_version": "3.2",
-    "generated_at": "2026-12-15T18:19:26.983184+09:00",
-    "data_fingerprint": "394baaddbdcb9589d9bd",
+    "generated_at": "2026-12-15T21:00:41.365211+09:00",
+    "data_fingerprint": "c3759fc9085cbf5f28f2",
     "period_closed": false,
     "coverage_complete": false,
     "observed_days": 2,
