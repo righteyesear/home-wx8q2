@@ -7,7 +7,7 @@
     "end_date": "2026-12-20",
     "label": "2026年 第51週（12/14 〜 12/20）"
   },
-  "generated_at": "2026-12-17T15:20:51.433862+09:00",
+  "generated_at": "2026-12-17T18:20:20.575246+09:00",
   "sections": {
     "summary": {
       "title": "週間サマリー",
@@ -64,7 +64,7 @@
         "weekday": "木",
         "high": 8.2,
         "low": 6.3,
-        "avg": 7.4,
+        "avg": 7.5,
         "range": 1.9
       }
     ],
@@ -315,7 +315,7 @@
             "low": 3.6
           },
           "12": {
-            "avg": 10.7,
+            "avg": 10.8,
             "high": 20.0,
             "low": 4.9
           }
@@ -350,7 +350,7 @@
         8.2,
         7.8,
         7.3,
-        7.4
+        7.5
       ]
     },
     "prev_year_comparison": {
@@ -364,7 +364,7 @@
         8.2,
         7.8,
         7.3,
-        7.4
+        7.5
       ],
       "last_year": [
         5.0,
@@ -417,7 +417,7 @@
         1.4,
         1.0,
         0.5,
-        0.6
+        0.7
       ],
       "baseline_avg": 6.8
     }
@@ -426,13 +426,13 @@
     "context_version": "3.2",
     "daily_pattern": {
       "opening_avg": 8.2,
-      "closing_avg": 7.4,
-      "front_to_back_change": -0.8,
-      "linear_slope_per_day": -0.29,
-      "daily_avg_stdev": 0.36,
-      "mean_absolute_day_change": 0.33,
+      "closing_avg": 7.5,
+      "front_to_back_change": -0.7,
+      "linear_slope_per_day": -0.26,
+      "daily_avg_stdev": 0.34,
+      "mean_absolute_day_change": 0.37,
       "largest_rise": {
-        "change": 0.10000000000000053,
+        "change": 0.20000000000000018,
         "from_date": "2026/12/16",
         "to_date": "2026/12/17"
       },
@@ -547,8 +547,8 @@
     "source": "draft",
     "analysis_available": false,
     "protocol_version": "3.2",
-    "generated_at": "2026-12-17T15:20:51.459120+09:00",
-    "data_fingerprint": "5824f46c8dda0b4ae680",
+    "generated_at": "2026-12-17T18:20:20.603857+09:00",
+    "data_fingerprint": "3af5b0b018b2eb12fe3a",
     "period_closed": false,
     "coverage_complete": false,
     "observed_days": 4,
