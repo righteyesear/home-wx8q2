@@ -7,7 +7,7 @@
     "end_date": "2026-12-20",
     "label": "2026年 第51週（12/14 〜 12/20）"
   },
-  "generated_at": "2026-12-19T18:21:47.107352+09:00",
+  "generated_at": "2026-12-19T21:00:34.198224+09:00",
   "sections": {
     "summary": {
       "title": "週間サマリー",
@@ -80,7 +80,7 @@
         "weekday": "土",
         "high": 13.5,
         "low": 9.1,
-        "avg": 10.8,
+        "avg": 10.7,
         "range": 4.4
       }
     ],
@@ -374,7 +374,7 @@
         7.3,
         7.6,
         10.5,
-        10.8
+        10.7
       ]
     },
     "prev_year_comparison": {
@@ -392,7 +392,7 @@
         7.3,
         7.6,
         10.5,
-        10.8
+        10.7
       ],
       "last_year": [
         5.0,
@@ -453,7 +453,7 @@
         0.5,
         0.8,
         3.7,
-        4.0
+        3.9
       ],
       "baseline_avg": 6.8
     }
@@ -462,11 +462,11 @@
     "context_version": "3.2",
     "daily_pattern": {
       "opening_avg": 8.0,
-      "closing_avg": 10.65,
-      "front_to_back_change": 2.65,
-      "linear_slope_per_day": 0.611,
-      "daily_avg_stdev": 1.41,
-      "mean_absolute_day_change": 0.88,
+      "closing_avg": 10.6,
+      "front_to_back_change": 2.6,
+      "linear_slope_per_day": 0.597,
+      "daily_avg_stdev": 1.38,
+      "mean_absolute_day_change": 0.86,
       "largest_rise": {
         "change": 2.9000000000000004,
         "from_date": "2026/12/17",
@@ -479,7 +479,7 @@
       },
       "warmest_average_day": {
         "date": "2026/12/19",
-        "value": 10.8
+        "value": 10.7
       },
       "coolest_average_day": {
         "date": "2026/12/16",
@@ -583,8 +583,8 @@
     "source": "draft",
     "analysis_available": false,
     "protocol_version": "3.2",
-    "generated_at": "2026-12-19T18:21:47.128346+09:00",
-    "data_fingerprint": "230c327a52120bbd3206",
+    "generated_at": "2026-12-19T21:00:34.234217+09:00",
+    "data_fingerprint": "c58d29f2cd56c8839b74",
     "period_closed": false,
     "coverage_complete": false,
     "observed_days": 6,
