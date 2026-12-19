@@ -7,7 +7,7 @@
     "end_date": "2026-12-20",
     "label": "2026年 第51週（12/14 〜 12/20）"
   },
-  "generated_at": "2026-12-19T21:19:30.754061+09:00",
+  "generated_at": "2026-12-20T00:19:35.345407+09:00",
   "sections": {
     "summary": {
       "title": "週間サマリー",
@@ -21,16 +21,16 @@
     },
     "statistics": {
       "title": "週間統計",
-      "days": 6,
+      "days": 7,
       "avg_temp": 8.7,
-      "avg_temp_stdev": 1.5,
+      "avg_temp_stdev": 1.4,
       "max_temp": 17.3,
       "max_temp_date": "2026/12/18",
-      "avg_high": 11.0,
+      "avg_high": 10.8,
       "min_temp": 4.0,
       "min_temp_date": "2026/12/18",
-      "avg_low": 6.6,
-      "avg_daily_range": 4.4,
+      "avg_low": 6.9,
+      "avg_daily_range": 3.8,
       "prev_week_diff": -2.3,
       "prev_year_diff": 1.5
     },
@@ -79,9 +79,17 @@
         "date": "2026/12/19",
         "weekday": "土",
         "high": 13.5,
+        "low": 9.0,
+        "avg": 10.6,
+        "range": 4.5
+      },
+      {
+        "date": "2026/12/20",
+        "weekday": "日",
+        "high": 9.3,
         "low": 9.1,
-        "avg": 10.7,
-        "range": 4.4
+        "avg": 9.1,
+        "range": 0.2
       }
     ],
     "comparison": {
@@ -103,7 +111,7 @@
       "avg_temp_diff": 1.5,
       "max_temp_diff": 4.2,
       "min_temp_diff": 1.9,
-      "avg_daily_range_diff": -3.9,
+      "avg_daily_range_diff": -4.5,
       "ai_comment": ""
     },
     "baseline": {
@@ -350,7 +358,8 @@
         "12/16(水)",
         "12/17(木)",
         "12/18(金)",
-        "12/19(土)"
+        "12/19(土)",
+        "12/20(日)"
       ],
       "highs": [
         8.9,
@@ -358,7 +367,8 @@
         8.4,
         8.6,
         17.3,
-        13.5
+        13.5,
+        9.3
       ],
       "lows": [
         7.4,
@@ -366,6 +376,7 @@
         6.2,
         6.3,
         4.0,
+        9.0,
         9.1
       ],
       "avgs": [
@@ -374,7 +385,8 @@
         7.3,
         7.6,
         10.5,
-        10.7
+        10.6,
+        9.1
       ]
     },
     "prev_year_comparison": {
@@ -384,7 +396,8 @@
         "水",
         "木",
         "金",
-        "土"
+        "土",
+        "日"
       ],
       "this_year": [
         8.2,
@@ -392,7 +405,8 @@
         7.3,
         7.6,
         10.5,
-        10.7
+        10.6,
+        9.1
       ],
       "last_year": [
         5.0,
@@ -409,7 +423,8 @@
         8.4,
         8.6,
         17.3,
-        13.5
+        13.5,
+        9.3
       ],
       "last_year_high": [
         7.7,
@@ -426,6 +441,7 @@
         6.2,
         6.3,
         4.0,
+        9.0,
         9.1
       ],
       "last_year_low": [
@@ -445,7 +461,8 @@
         "12/16(水)",
         "12/17(木)",
         "12/18(金)",
-        "12/19(土)"
+        "12/19(土)",
+        "12/20(日)"
       ],
       "deviations": [
         1.4,
@@ -453,7 +470,8 @@
         0.5,
         0.8,
         3.7,
-        3.9
+        3.8,
+        2.3
       ],
       "baseline_avg": 6.8
     }
@@ -462,24 +480,24 @@
     "context_version": "3.2",
     "daily_pattern": {
       "opening_avg": 8.0,
-      "closing_avg": 10.6,
-      "front_to_back_change": 2.6,
-      "linear_slope_per_day": 0.597,
-      "daily_avg_stdev": 1.38,
-      "mean_absolute_day_change": 0.86,
+      "closing_avg": 9.85,
+      "front_to_back_change": 1.85,
+      "linear_slope_per_day": 0.411,
+      "daily_avg_stdev": 1.27,
+      "mean_absolute_day_change": 0.95,
       "largest_rise": {
         "change": 2.9000000000000004,
         "from_date": "2026/12/17",
         "to_date": "2026/12/18"
       },
       "largest_drop": {
-        "change": -0.5,
-        "from_date": "2026/12/15",
-        "to_date": "2026/12/16"
+        "change": -1.5,
+        "from_date": "2026/12/19",
+        "to_date": "2026/12/20"
       },
       "warmest_average_day": {
         "date": "2026/12/19",
-        "value": 10.7
+        "value": 10.6
       },
       "coolest_average_day": {
         "date": "2026/12/16",
@@ -583,11 +601,11 @@
     "source": "draft",
     "analysis_available": false,
     "protocol_version": "3.2",
-    "generated_at": "2026-12-19T21:19:30.782762+09:00",
-    "data_fingerprint": "c58d29f2cd56c8839b74",
+    "generated_at": "2026-12-20T00:19:35.379092+09:00",
+    "data_fingerprint": "fe38b9279239fe804bfb",
     "period_closed": false,
-    "coverage_complete": false,
-    "observed_days": 6,
+    "coverage_complete": true,
+    "observed_days": 7,
     "expected_days": 7
   }
 }
