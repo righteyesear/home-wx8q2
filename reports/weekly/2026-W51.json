@@ -7,7 +7,7 @@
     "end_date": "2026-12-20",
     "label": "2026年 第51週（12/14 〜 12/20）"
   },
-  "generated_at": "2026-12-20T06:19:47.573067+09:00",
+  "generated_at": "2026-12-20T08:54:35.416016+09:00",
   "sections": {
     "summary": {
       "title": "週間サマリー",
@@ -29,8 +29,8 @@
       "avg_high": 10.8,
       "min_temp": 4.0,
       "min_temp_date": "2026/12/18",
-      "avg_low": 6.8,
-      "avg_daily_range": 4.0,
+      "avg_low": 6.7,
+      "avg_daily_range": 4.1,
       "prev_week_diff": -2.4,
       "prev_year_diff": 1.4
     },
@@ -87,9 +87,9 @@
         "date": "2026/12/20",
         "weekday": "日",
         "high": 9.3,
-        "low": 8.0,
-        "avg": 8.4,
-        "range": 1.3
+        "low": 7.2,
+        "avg": 8.2,
+        "range": 2.1
       }
     ],
     "comparison": {
@@ -111,7 +111,7 @@
       "avg_temp_diff": 1.4,
       "max_temp_diff": 4.2,
       "min_temp_diff": 1.9,
-      "avg_daily_range_diff": -4.3,
+      "avg_daily_range_diff": -4.2,
       "ai_comment": ""
     },
     "baseline": {
@@ -377,7 +377,7 @@
         6.3,
         4.0,
         9.0,
-        8.0
+        7.2
       ],
       "avgs": [
         8.2,
@@ -386,7 +386,7 @@
         7.6,
         10.5,
         10.6,
-        8.4
+        8.2
       ]
     },
     "prev_year_comparison": {
@@ -406,7 +406,7 @@
         7.6,
         10.5,
         10.6,
-        8.4
+        8.2
       ],
       "last_year": [
         5.0,
@@ -442,7 +442,7 @@
         6.3,
         4.0,
         9.0,
-        8.0
+        7.2
       ],
       "last_year_low": [
         2.6,
@@ -471,7 +471,7 @@
         0.8,
         3.7,
         3.8,
-        1.6
+        1.4
       ],
       "baseline_avg": 6.8
     }
@@ -480,18 +480,18 @@
     "context_version": "3.2",
     "daily_pattern": {
       "opening_avg": 8.0,
-      "closing_avg": 9.5,
-      "front_to_back_change": 1.5,
-      "linear_slope_per_day": 0.336,
-      "daily_avg_stdev": 1.26,
-      "mean_absolute_day_change": 1.07,
+      "closing_avg": 9.4,
+      "front_to_back_change": 1.4,
+      "linear_slope_per_day": 0.314,
+      "daily_avg_stdev": 1.27,
+      "mean_absolute_day_change": 1.1,
       "largest_rise": {
         "change": 2.9000000000000004,
         "from_date": "2026/12/17",
         "to_date": "2026/12/18"
       },
       "largest_drop": {
-        "change": -2.1999999999999993,
+        "change": -2.4000000000000004,
         "from_date": "2026/12/19",
         "to_date": "2026/12/20"
       },
@@ -601,8 +601,8 @@
     "source": "draft",
     "analysis_available": false,
     "protocol_version": "3.2",
-    "generated_at": "2026-12-20T06:19:47.595139+09:00",
-    "data_fingerprint": "642e2650e25ede5f1df4",
+    "generated_at": "2026-12-20T08:54:35.441031+09:00",
+    "data_fingerprint": "ae7841eaafda6f8a8f05",
     "period_closed": false,
     "coverage_complete": true,
     "observed_days": 7,
