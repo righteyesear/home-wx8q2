@@ -7,7 +7,7 @@
     "end_date": "2026-12-20",
     "label": "2026年 第51週（12/14 〜 12/20）"
   },
-  "generated_at": "2026-12-20T08:54:35.416016+09:00",
+  "generated_at": "2026-12-20T09:20:55.949130+09:00",
   "sections": {
     "summary": {
       "title": "週間サマリー",
@@ -29,7 +29,7 @@
       "avg_high": 10.8,
       "min_temp": 4.0,
       "min_temp_date": "2026/12/18",
-      "avg_low": 6.7,
+      "avg_low": 6.6,
       "avg_daily_range": 4.1,
       "prev_week_diff": -2.4,
       "prev_year_diff": 1.4
@@ -87,9 +87,9 @@
         "date": "2026/12/20",
         "weekday": "日",
         "high": 9.3,
-        "low": 7.2,
+        "low": 7.0,
         "avg": 8.2,
-        "range": 2.1
+        "range": 2.3
       }
     ],
     "comparison": {
@@ -377,7 +377,7 @@
         6.3,
         4.0,
         9.0,
-        7.2
+        7.0
       ],
       "avgs": [
         8.2,
@@ -442,7 +442,7 @@
         6.3,
         4.0,
         9.0,
-        7.2
+        7.0
       ],
       "last_year_low": [
         2.6,
@@ -601,8 +601,8 @@
     "source": "draft",
     "analysis_available": false,
     "protocol_version": "3.2",
-    "generated_at": "2026-12-20T08:54:35.441031+09:00",
-    "data_fingerprint": "ae7841eaafda6f8a8f05",
+    "generated_at": "2026-12-20T09:20:55.970613+09:00",
+    "data_fingerprint": "8b2999ffbc3d6667c721",
     "period_closed": false,
     "coverage_complete": true,
     "observed_days": 7,
