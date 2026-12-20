@@ -7,32 +7,32 @@
     "end_date": "2026-12-20",
     "label": "2026年 第51週（12/14 〜 12/20）"
   },
-  "generated_at": "2026-12-20T15:20:35.062101+09:00",
+  "generated_at": "2026-12-20T18:19:32.507700+09:00",
   "sections": {
     "summary": {
       "title": "週間サマリー",
       "ai_comment": "",
       "highlights": [
         "最高気温 17.3℃",
-        "最低気温 3.2℃",
-        "前週比 -2.6℃",
-        "前年比 +1.2℃"
+        "最低気温 2.2℃",
+        "前週比 -2.7℃",
+        "前年比 +1.1℃"
       ]
     },
     "statistics": {
       "title": "週間統計",
       "days": 7,
-      "avg_temp": 8.4,
-      "avg_temp_stdev": 1.5,
+      "avg_temp": 8.3,
+      "avg_temp_stdev": 1.6,
       "max_temp": 17.3,
       "max_temp_date": "2026/12/18",
       "avg_high": 10.8,
-      "min_temp": 3.2,
+      "min_temp": 2.2,
       "min_temp_date": "2026/12/20",
-      "avg_low": 6.1,
-      "avg_daily_range": 4.7,
-      "prev_week_diff": -2.6,
-      "prev_year_diff": 1.2
+      "avg_low": 6.0,
+      "avg_daily_range": 4.8,
+      "prev_week_diff": -2.7,
+      "prev_year_diff": 1.1
     },
     "daily_data": [
       {
@@ -87,9 +87,9 @@
         "date": "2026/12/20",
         "weekday": "日",
         "high": 9.3,
-        "low": 3.2,
-        "avg": 6.9,
-        "range": 6.1
+        "low": 2.2,
+        "avg": 6.3,
+        "range": 7.1
       }
     ],
     "comparison": {
@@ -108,16 +108,16 @@
         "avg_low": 3.2,
         "avg_daily_range": 8.3
       },
-      "avg_temp_diff": 1.2,
+      "avg_temp_diff": 1.1,
       "max_temp_diff": 4.2,
-      "min_temp_diff": 1.1,
-      "avg_daily_range_diff": -3.6,
+      "min_temp_diff": 0.1,
+      "avg_daily_range_diff": -3.5,
       "ai_comment": ""
     },
     "baseline": {
       "title": "2年平均との比較",
       "baseline_avg": 6.8,
-      "current_deviation": 1.6,
+      "current_deviation": 1.5,
       "years_count": 2
     },
     "events": {
@@ -341,7 +341,7 @@
           "12": {
             "avg": 10.5,
             "high": 20.0,
-            "low": 3.2
+            "low": 2.2
           }
         }
       }
@@ -377,7 +377,7 @@
         6.3,
         4.0,
         9.0,
-        3.2
+        2.2
       ],
       "avgs": [
         8.2,
@@ -386,7 +386,7 @@
         7.6,
         10.5,
         10.6,
-        6.9
+        6.3
       ]
     },
     "prev_year_comparison": {
@@ -406,7 +406,7 @@
         7.6,
         10.5,
         10.6,
-        6.9
+        6.3
       ],
       "last_year": [
         5.0,
@@ -442,7 +442,7 @@
         6.3,
         4.0,
         9.0,
-        3.2
+        2.2
       ],
       "last_year_low": [
         2.6,
@@ -471,7 +471,7 @@
         0.8,
         3.7,
         3.8,
-        0.1
+        -0.5
       ],
       "baseline_avg": 6.8
     }
@@ -480,18 +480,18 @@
     "context_version": "3.2",
     "daily_pattern": {
       "opening_avg": 8.0,
-      "closing_avg": 8.75,
-      "front_to_back_change": 0.75,
-      "linear_slope_per_day": 0.175,
-      "daily_avg_stdev": 1.4,
-      "mean_absolute_day_change": 1.32,
+      "closing_avg": 8.45,
+      "front_to_back_change": 0.45,
+      "linear_slope_per_day": 0.111,
+      "daily_avg_stdev": 1.51,
+      "mean_absolute_day_change": 1.42,
       "largest_rise": {
         "change": 2.9000000000000004,
         "from_date": "2026/12/17",
         "to_date": "2026/12/18"
       },
       "largest_drop": {
-        "change": -3.6999999999999993,
+        "change": -4.3,
         "from_date": "2026/12/19",
         "to_date": "2026/12/20"
       },
@@ -501,7 +501,7 @@
       },
       "coolest_average_day": {
         "date": "2026/12/20",
-        "value": 6.9
+        "value": 6.3
       },
       "days_high_35_or_more": 0,
       "days_high_30_or_more": 0,
@@ -542,12 +542,12 @@
         2026
       ],
       "peer_average": 7.45,
-      "deviation_from_peer_average": 0.95,
+      "deviation_from_peer_average": 0.85,
       "rank_warmest": 1,
       "rank_coldest": 3,
       "sample_min": 6.8,
-      "sample_max": 8.4,
-      "sample_stdev": 0.69
+      "sample_max": 8.3,
+      "sample_stdev": 0.66
     },
     "recent_history": {
       "previous_periods": [
@@ -594,15 +594,15 @@
       ],
       "previous_period_count": 4,
       "previous_period_mean": 11.57,
-      "difference_from_previous_period_mean": -3.17
+      "difference_from_previous_period_mean": -3.27
     }
   },
   "analysis_meta": {
     "source": "draft",
     "analysis_available": false,
     "protocol_version": "3.2",
-    "generated_at": "2026-12-20T15:20:35.095449+09:00",
-    "data_fingerprint": "21e455300b9d727ed1ab",
+    "generated_at": "2026-12-20T18:19:32.526589+09:00",
+    "data_fingerprint": "5c4fcdfe3876994bdc10",
     "period_closed": false,
     "coverage_complete": true,
     "observed_days": 7,
