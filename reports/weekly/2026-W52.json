@@ -7,7 +7,7 @@
     "end_date": "2026-12-27",
     "label": "2026年 第52週（12/21 〜 12/27）"
   },
-  "generated_at": "2026-12-23T21:20:33.593870+09:00",
+  "generated_at": "2026-12-23T22:47:08.692380+09:00",
   "sections": {
     "summary": {
       "title": "週間サマリー",
@@ -23,7 +23,7 @@
       "title": "週間統計",
       "days": 3,
       "avg_temp": 4.3,
-      "avg_temp_stdev": 1.5,
+      "avg_temp_stdev": 1.6,
       "max_temp": 9.2,
       "max_temp_date": "2026/12/22",
       "avg_high": 7.6,
@@ -56,7 +56,7 @@
         "weekday": "水",
         "high": 9.1,
         "low": 1.7,
-        "avg": 5.8,
+        "avg": 5.9,
         "range": 7.4
       }
     ],
@@ -338,7 +338,7 @@
       "avgs": [
         2.8,
         4.3,
-        5.8
+        5.9
       ]
     },
     "prev_year_comparison": {
@@ -350,7 +350,7 @@
       "this_year": [
         2.8,
         4.3,
-        5.8
+        5.9
       ],
       "last_year": [
         11.2,
@@ -399,7 +399,7 @@
       "deviations": [
         -4.7,
         -3.2,
-        -1.7
+        -1.6
       ],
       "baseline_avg": 7.5
     }
@@ -408,15 +408,15 @@
     "context_version": "3.2",
     "daily_pattern": {
       "opening_avg": 2.8,
-      "closing_avg": 5.8,
-      "front_to_back_change": 3.0,
-      "linear_slope_per_day": 1.5,
-      "daily_avg_stdev": 1.22,
-      "mean_absolute_day_change": 1.5,
+      "closing_avg": 5.9,
+      "front_to_back_change": 3.1,
+      "linear_slope_per_day": 1.55,
+      "daily_avg_stdev": 1.27,
+      "mean_absolute_day_change": 1.55,
       "largest_rise": {
-        "change": 1.5,
-        "from_date": "2026/12/21",
-        "to_date": "2026/12/22"
+        "change": 1.6000000000000005,
+        "from_date": "2026/12/22",
+        "to_date": "2026/12/23"
       },
       "largest_drop": {
         "change": 1.5,
@@ -425,7 +425,7 @@
       },
       "warmest_average_day": {
         "date": "2026/12/23",
-        "value": 5.8
+        "value": 5.9
       },
       "coolest_average_day": {
         "date": "2026/12/21",
@@ -529,8 +529,8 @@
     "source": "draft",
     "analysis_available": false,
     "protocol_version": "3.2",
-    "generated_at": "2026-12-23T21:20:33.626599+09:00",
-    "data_fingerprint": "9f9c2a159744cd286c64",
+    "generated_at": "2026-12-23T22:47:08.717411+09:00",
+    "data_fingerprint": "9b8e95ca9365be65e861",
     "period_closed": false,
     "coverage_complete": false,
     "observed_days": 3,
