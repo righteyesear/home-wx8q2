@@ -7,7 +7,7 @@
     "end_date": "2026-12-27",
     "label": "2026年 第52週（12/21 〜 12/27）"
   },
-  "generated_at": "2026-12-24T19:21:25.384079+09:00",
+  "generated_at": "2026-12-24T21:21:53.316466+09:00",
   "sections": {
     "summary": {
       "title": "週間サマリー",
@@ -64,7 +64,7 @@
         "weekday": "木",
         "high": 15.8,
         "low": 5.6,
-        "avg": 9.7,
+        "avg": 9.8,
         "range": 10.2
       }
     ],
@@ -350,7 +350,7 @@
         2.8,
         4.3,
         5.9,
-        9.7
+        9.8
       ]
     },
     "prev_year_comparison": {
@@ -364,7 +364,7 @@
         2.8,
         4.3,
         5.9,
-        9.7
+        9.8
       ],
       "last_year": [
         11.2,
@@ -417,7 +417,7 @@
         -4.7,
         -3.2,
         -1.6,
-        2.2
+        2.3
       ],
       "baseline_avg": 7.5
     }
@@ -426,13 +426,13 @@
     "context_version": "3.2",
     "daily_pattern": {
       "opening_avg": 2.8,
-      "closing_avg": 9.7,
-      "front_to_back_change": 6.9,
-      "linear_slope_per_day": 2.23,
-      "daily_avg_stdev": 2.57,
-      "mean_absolute_day_change": 2.3,
+      "closing_avg": 9.8,
+      "front_to_back_change": 7.0,
+      "linear_slope_per_day": 2.26,
+      "daily_avg_stdev": 2.61,
+      "mean_absolute_day_change": 2.33,
       "largest_rise": {
-        "change": 3.799999999999999,
+        "change": 3.9000000000000004,
         "from_date": "2026/12/23",
         "to_date": "2026/12/24"
       },
@@ -443,7 +443,7 @@
       },
       "warmest_average_day": {
         "date": "2026/12/24",
-        "value": 9.7
+        "value": 9.8
       },
       "coolest_average_day": {
         "date": "2026/12/21",
@@ -547,8 +547,8 @@
     "source": "draft",
     "analysis_available": false,
     "protocol_version": "3.2",
-    "generated_at": "2026-12-24T19:21:25.405350+09:00",
-    "data_fingerprint": "c5ef7d080d606c0a2023",
+    "generated_at": "2026-12-24T21:21:53.334022+09:00",
+    "data_fingerprint": "86ef0c8ee807eec9afe4",
     "period_closed": false,
     "coverage_complete": false,
     "observed_days": 4,
