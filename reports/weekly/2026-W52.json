@@ -7,7 +7,7 @@
     "end_date": "2026-12-27",
     "label": "2026年 第52週（12/21 〜 12/27）"
   },
-  "generated_at": "2026-12-25T03:19:51.625649+09:00",
+  "generated_at": "2026-12-25T03:45:18.702547+09:00",
   "sections": {
     "summary": {
       "title": "週間サマリー",
@@ -70,10 +70,10 @@
       {
         "date": "2026/12/25",
         "weekday": "金",
-        "high": 7.6,
+        "high": 7.7,
         "low": 7.0,
-        "avg": 7.3,
-        "range": 0.6
+        "avg": 7.4,
+        "range": 0.7
       }
     ],
     "comparison": {
@@ -348,7 +348,7 @@
         9.2,
         9.1,
         15.8,
-        7.6
+        7.7
       ],
       "lows": [
         1.1,
@@ -362,7 +362,7 @@
         4.3,
         5.9,
         9.7,
-        7.3
+        7.4
       ]
     },
     "prev_year_comparison": {
@@ -378,7 +378,7 @@
         4.3,
         5.9,
         9.7,
-        7.3
+        7.4
       ],
       "last_year": [
         11.2,
@@ -394,7 +394,7 @@
         9.2,
         9.1,
         15.8,
-        7.6
+        7.7
       ],
       "last_year_high": [
         15.3,
@@ -435,7 +435,7 @@
         -3.2,
         -1.6,
         2.2,
-        -0.2
+        -0.1
       ],
       "baseline_avg": 7.5
     }
@@ -444,18 +444,18 @@
     "context_version": "3.2",
     "daily_pattern": {
       "opening_avg": 2.8,
-      "closing_avg": 7.3,
-      "front_to_back_change": 4.5,
-      "linear_slope_per_day": 1.44,
-      "daily_avg_stdev": 2.39,
-      "mean_absolute_day_change": 2.32,
+      "closing_avg": 7.4,
+      "front_to_back_change": 4.6,
+      "linear_slope_per_day": 1.46,
+      "daily_avg_stdev": 2.4,
+      "mean_absolute_day_change": 2.3,
       "largest_rise": {
         "change": 3.799999999999999,
         "from_date": "2026/12/23",
         "to_date": "2026/12/24"
       },
       "largest_drop": {
-        "change": -2.3999999999999995,
+        "change": -2.299999999999999,
         "from_date": "2026/12/24",
         "to_date": "2026/12/25"
       },
@@ -565,8 +565,8 @@
     "source": "draft",
     "analysis_available": false,
     "protocol_version": "3.2",
-    "generated_at": "2026-12-25T03:19:51.654333+09:00",
-    "data_fingerprint": "0314030da311faa22bfd",
+    "generated_at": "2026-12-25T03:45:18.723908+09:00",
+    "data_fingerprint": "a380ed224cb8a446d6da",
     "period_closed": false,
     "coverage_complete": false,
     "observed_days": 5,
