@@ -7,7 +7,7 @@
     "end_date": "2026-12-27",
     "label": "2026年 第52週（12/21 〜 12/27）"
   },
-  "generated_at": "2026-12-27T06:48:21.782001+09:00",
+  "generated_at": "2026-12-27T09:20:34.417750+09:00",
   "sections": {
     "summary": {
       "title": "週間サマリー",
@@ -88,7 +88,7 @@
         "weekday": "日",
         "high": 2.8,
         "low": -0.6,
-        "avg": 1.1,
+        "avg": 0.9,
         "range": 3.4
       }
     ],
@@ -392,7 +392,7 @@
         9.7,
         6.7,
         5.5,
-        1.1
+        0.9
       ]
     },
     "prev_year_comparison": {
@@ -412,7 +412,7 @@
         9.7,
         6.7,
         5.5,
-        1.1
+        0.9
       ],
       "last_year": [
         11.2,
@@ -477,7 +477,7 @@
         2.2,
         -0.8,
         -2.0,
-        -6.4
+        -6.6
       ],
       "baseline_avg": 7.5
     }
@@ -486,18 +486,18 @@
     "context_version": "3.2",
     "daily_pattern": {
       "opening_avg": 3.55,
-      "closing_avg": 3.3,
-      "front_to_back_change": -0.25,
-      "linear_slope_per_day": -0.068,
-      "daily_avg_stdev": 2.58,
-      "mean_absolute_day_change": 2.58,
+      "closing_avg": 3.2,
+      "front_to_back_change": -0.35,
+      "linear_slope_per_day": -0.089,
+      "daily_avg_stdev": 2.62,
+      "mean_absolute_day_change": 2.62,
       "largest_rise": {
         "change": 3.799999999999999,
         "from_date": "2026/12/23",
         "to_date": "2026/12/24"
       },
       "largest_drop": {
-        "change": -4.4,
+        "change": -4.6,
         "from_date": "2026/12/26",
         "to_date": "2026/12/27"
       },
@@ -507,7 +507,7 @@
       },
       "coolest_average_day": {
         "date": "2026/12/27",
-        "value": 1.1
+        "value": 0.9
       },
       "days_high_35_or_more": 0,
       "days_high_30_or_more": 0,
@@ -607,8 +607,8 @@
     "source": "draft",
     "analysis_available": false,
     "protocol_version": "3.2",
-    "generated_at": "2026-12-27T06:48:21.815807+09:00",
-    "data_fingerprint": "f8dbf23764213ed9302f",
+    "generated_at": "2026-12-27T09:20:34.451681+09:00",
+    "data_fingerprint": "72f3753ac998270dc12e",
     "period_closed": false,
     "coverage_complete": true,
     "observed_days": 7,
