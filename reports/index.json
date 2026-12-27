@@ -1,6 +1,17 @@
 {
   "weekly": [
     {
+      "period": "2026-W53",
+      "label": "12/28 〜 01/03",
+      "file": "weekly/2026-W53.json",
+      "is_final": false,
+      "analysis_available": false,
+      "status": "draft",
+      "coverage_complete": false,
+      "observed_days": 1,
+      "expected_days": 7
+    },
+    {
       "period": "2026-W52",
       "label": "12/21 〜 12/27",
       "file": "weekly/2026-W52.json",
@@ -1972,5 +1983,5 @@
       "expected_days": 31
     }
   ],
-  "updated_at": "2026-12-27T22:15:45.919124+09:00"
+  "updated_at": "2026-12-28T00:22:25.420852+09:00"
 }
