@@ -1,19 +1,19 @@
 {
-  "generated_at": "2027-01-01T07:04:30.448667+09:00",
-  "advice": "今後1時間ほどは雨や強風の兆候がなく、穏やかな朝の空模様が続く見込みです。日陰の個人センサーは5.9℃で、直近1時間はほぼ横ばいのまま昨日の同じ時刻より1.7℃高く推移しています。広域の推定でも快晴で風は弱く、降水予測でも8時前まで雨は降らないとみられます。\n\n一方で、日の出を過ぎたこれから昼にかけては気温と風が大きく変化する見通しです。7時に4.4℃の広域予報は8時以降に上昇へ転じ、12時には約10℃高い14.5℃まで急激に上がる予想となっています。あわせて昼前には風も強まる傾向にあり、強風注意報が発表される中、昼過ぎから夕方にかけては所により雷を伴う雨の可能性があります。\n\n目先1時間の外出に傘は不要ですが、朝の空気は冷たく防寒対策が欠かせません。ただ、昼に向けて一気に気温が上がるため、脱ぎ着して調節しやすい重ね着が適しています。午後まで外で過ごす場合は、風の強まりと急な雨や落雷への備えも念頭に置いて行動するのが賢明です。",
+  "generated_at": "2027-01-01T08:04:51.036794+09:00",
+  "advice": "直近1時間で気温の上昇が加速しており、今後1時間も雨の心配なく朝の冷え込みが和らいでいく見込みです。家の外の日陰にある個人センサーは6.6℃を観測し、昨日の同じ時刻より1.6℃高く推移しています。雨の実況と予測でも、9時前にかけて降水はみられません。\n\n過去3時間の上げ幅である0.7℃がこの1時間に集中しており、横ばいだった朝の気温が勢いよく上がり始めた様子がうかがえます。このペースが続けば次の1時間で7℃台前半へ届く計算で、最近の朝平均を大きく上回る水準です。一方、強風注意報に加えて7時過ぎには雷注意報も発表され、昼過ぎから夕方にかけては所により雷を伴う雨の予報が出ています。\n\n向こう1時間の外出に傘は不要ですが、気温はまだ一桁台で強風注意報も出ているため、風を通しにくい上着が役立ちます。昼過ぎまで外で過ごす場合は、急な雨や落雷に備えて折りたたみ傘を携行し、空模様の変化をこまめに確かめると安心です。",
   "model": "gemini-4-hydrogen",
   "analysis_status": "ok",
   "source_status": {
     "spreadsheet_error": null,
-    "weather_error": null,
+    "weather_error": "429 Client Error: Too Many Requests for url: https://api.open-meteo.com/v1/forecast?latitude=35.7727&longitude=139.868&current=weather_code,temperature_2m,relative_humidity_2m,dew_point_2m,apparent_temperature,precipitation,rain,showers,snowfall,cloud_cover,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,uv_index,is_day&hourly=weather_code,temperature_2m,relative_humidity_2m,dew_point_2m,apparent_temperature,precipitation_probability,precipitation,rain,showers,snowfall,cloud_cover,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,temperature_850hPa,temperature_925hPa,wet_bulb_temperature_2m,freezing_level_height,cape,soil_temperature_0cm,direct_radiation,diffuse_radiation,et0_fao_evapotranspiration&daily=sunrise,sunset,sunshine_duration,uv_index_max,temperature_2m_max,temperature_2m_min,precipitation_sum,rain_sum,showers_sum,snowfall_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,shortwave_radiation_sum&forecast_days=2&timezone=Asia/Tokyo&wind_speed_unit=ms",
     "jma_forecast_error": null,
     "jma_error": null,
     "rain_nowcast_error": null
   },
   "data_summary": {
-    "outdoor_temp": 5.9,
-    "weather_temp": 4.4,
+    "outdoor_temp": 6.6,
+    "weather_temp": null,
     "weather": "快晴",
-    "alerts_count": 1
+    "alerts_count": 2
   }
 }
