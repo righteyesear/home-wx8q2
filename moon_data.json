@@ -1,22 +1,20 @@
 {
-  "updated": "2026-12-31 03:44:28",
+  "updated": "2027-01-01 06:24:38",
   "location": {
     "lat": 35.7727,
     "lon": 139.868
   },
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "error": null,
-  "moonrise": "前日23:43",
-  "moonset": "11:16",
-  "moon_age": 22.13,
+  "moonrise": "0:45",
+  "moonset": "11:43",
+  "moon_age": 23.12,
   "sunrise": "6:50",
   "sunset": "16:37",
-  "moonrise_is_yesterday": true,
-  "moonrise_date": "2026-12-30",
-  "moonrise_azimuth": 97.7,
-  "moonrise_direction": "東",
-  "moon_phase_deg": 267.84,
-  "illumination": 51.9,
-  "moonset_azimuth": 258.8,
-  "moonset_direction": "西"
+  "moonrise_azimuth": 105.1,
+  "moonrise_direction": "東南東",
+  "moon_phase_deg": 280.27,
+  "illumination": 41.1,
+  "moonset_azimuth": 251.9,
+  "moonset_direction": "西南西"
 }
