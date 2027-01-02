@@ -7,7 +7,7 @@
     "end_date": "2027-01-03",
     "label": "2026年 第53週（12/28 〜 1/3）"
   },
-  "generated_at": "2027-01-02T15:06:57.428425+09:00",
+  "generated_at": "2027-01-02T15:20:39.975604+09:00",
   "sections": {
     "summary": {
       "title": "週間サマリー",
@@ -78,10 +78,10 @@
       {
         "date": "2027/01/02",
         "weekday": "土",
-        "high": 8.5,
+        "high": 8.6,
         "low": -0.7,
-        "avg": 3.3,
-        "range": 9.2
+        "avg": 3.4,
+        "range": 9.3
       }
     ],
     "comparison": {
@@ -355,7 +355,7 @@
         },
         "2027": {
           "1": {
-            "avg": 4.9,
+            "avg": 5.0,
             "high": 14.1,
             "low": -0.7
           }
@@ -382,7 +382,7 @@
         10.0,
         7.9,
         14.1,
-        8.5
+        8.6
       ],
       "lows": [
         -0.9,
@@ -398,7 +398,7 @@
         5.8,
         5.7,
         6.6,
-        3.3
+        3.4
       ]
     },
     "prev_year_comparison": {
@@ -416,7 +416,7 @@
         5.8,
         5.7,
         6.6,
-        3.3
+        3.4
       ],
       "last_year": [
         4.3,
@@ -433,7 +433,7 @@
         10.0,
         7.9,
         14.1,
-        8.5
+        8.6
       ],
       "last_year_high": [
         10.5,
@@ -477,7 +477,7 @@
         0.0,
         -0.1,
         0.8,
-        -2.5
+        -2.4
       ],
       "baseline_avg": 5.8
     }
@@ -486,18 +486,18 @@
     "context_version": "3.2",
     "daily_pattern": {
       "opening_avg": 4.25,
-      "closing_avg": 4.95,
-      "front_to_back_change": 0.7,
-      "linear_slope_per_day": 0.1,
-      "daily_avg_stdev": 1.19,
-      "mean_absolute_day_change": 1.3,
+      "closing_avg": 5.0,
+      "front_to_back_change": 0.75,
+      "linear_slope_per_day": 0.114,
+      "daily_avg_stdev": 1.17,
+      "mean_absolute_day_change": 1.28,
       "largest_rise": {
         "change": 1.3000000000000003,
         "from_date": "2026/12/28",
         "to_date": "2026/12/29"
       },
       "largest_drop": {
-        "change": -3.3,
+        "change": -3.1999999999999997,
         "from_date": "2027/01/01",
         "to_date": "2027/01/02"
       },
@@ -507,7 +507,7 @@
       },
       "coolest_average_day": {
         "date": "2027/01/02",
-        "value": 3.3
+        "value": 3.4
       },
       "days_high_35_or_more": 0,
       "days_high_30_or_more": 0,
@@ -584,8 +584,8 @@
     "source": "draft",
     "analysis_available": false,
     "protocol_version": "3.2",
-    "generated_at": "2027-01-02T15:06:57.450413+09:00",
-    "data_fingerprint": "b989fe4d584b895228d0",
+    "generated_at": "2027-01-02T15:20:40.004785+09:00",
+    "data_fingerprint": "1b14ac3ff484793e112a",
     "period_closed": false,
     "coverage_complete": false,
     "observed_days": 6,
