@@ -7,7 +7,7 @@
     "end_date": "2027-01-03",
     "label": "2026年 第53週（12/28 〜 1/3）"
   },
-  "generated_at": "2027-01-02T22:40:25.301832+09:00",
+  "generated_at": "2027-01-03T00:20:16.505327+09:00",
   "sections": {
     "summary": {
       "title": "週間サマリー",
@@ -15,24 +15,24 @@
       "highlights": [
         "最高気温 14.1℃",
         "最低気温 -0.9℃",
-        "前週比 -0.4℃",
-        "前年比 -0.5℃"
+        "前週比 -1.0℃",
+        "前年比 -1.1℃"
       ]
     },
     "statistics": {
       "title": "週間統計",
-      "days": 6,
-      "avg_temp": 5.1,
-      "avg_temp_stdev": 1.2,
+      "days": 7,
+      "avg_temp": 4.5,
+      "avg_temp_stdev": 1.8,
       "max_temp": 14.1,
       "max_temp_date": "2027/01/01",
-      "avg_high": 10.0,
+      "avg_high": 8.8,
       "min_temp": -0.9,
       "min_temp_date": "2026/12/28",
-      "avg_low": 0.9,
-      "avg_daily_range": 9.0,
-      "prev_week_diff": -0.4,
-      "prev_year_diff": -0.5
+      "avg_low": 1.0,
+      "avg_daily_range": 7.8,
+      "prev_week_diff": -1.0,
+      "prev_year_diff": -1.1
     },
     "daily_data": [
       {
@@ -80,8 +80,16 @@
         "weekday": "土",
         "high": 8.6,
         "low": -0.7,
-        "avg": 3.9,
+        "avg": 3.8,
         "range": 9.3
+      },
+      {
+        "date": "2027/01/03",
+        "weekday": "日",
+        "high": 1.4,
+        "low": 1.2,
+        "avg": 1.3,
+        "range": 0.2
       }
     ],
     "comparison": {
@@ -100,16 +108,16 @@
         "avg_low": 1.3,
         "avg_daily_range": 9.4
       },
-      "avg_temp_diff": -0.5,
+      "avg_temp_diff": -1.1,
       "max_temp_diff": -0.5,
       "min_temp_diff": 0.2,
-      "avg_daily_range_diff": -0.4,
+      "avg_daily_range_diff": -1.6,
       "ai_comment": ""
     },
     "baseline": {
       "title": "2年平均との比較",
       "baseline_avg": 5.8,
-      "current_deviation": -0.7,
+      "current_deviation": -1.3,
       "years_count": 2
     },
     "events": {
@@ -355,7 +363,7 @@
         },
         "2027": {
           "1": {
-            "avg": 5.2,
+            "avg": 3.9,
             "high": 14.1,
             "low": -0.7
           }
@@ -374,7 +382,8 @@
         "12/30(水)",
         "12/31(木)",
         "1/1(金)",
-        "1/2(土)"
+        "1/2(土)",
+        "1/3(日)"
       ],
       "highs": [
         8.6,
@@ -382,7 +391,8 @@
         10.0,
         7.9,
         14.1,
-        8.6
+        8.6,
+        1.4
       ],
       "lows": [
         -0.9,
@@ -390,7 +400,8 @@
         1.3,
         4.0,
         1.9,
-        -0.7
+        -0.7,
+        1.2
       ],
       "avgs": [
         3.6,
@@ -398,7 +409,8 @@
         5.8,
         5.7,
         6.6,
-        3.9
+        3.8,
+        1.3
       ]
     },
     "prev_year_comparison": {
@@ -408,7 +420,8 @@
         "水",
         "木",
         "金",
-        "土"
+        "土",
+        "日"
       ],
       "this_year": [
         3.6,
@@ -416,7 +429,8 @@
         5.8,
         5.7,
         6.6,
-        3.9
+        3.8,
+        1.3
       ],
       "last_year": [
         4.3,
@@ -433,7 +447,8 @@
         10.0,
         7.9,
         14.1,
-        8.6
+        8.6,
+        1.4
       ],
       "last_year_high": [
         10.5,
@@ -450,7 +465,8 @@
         1.3,
         4.0,
         1.9,
-        -0.7
+        -0.7,
+        1.2
       ],
       "last_year_low": [
         -1.1,
@@ -469,7 +485,8 @@
         "12/30(水)",
         "12/31(木)",
         "1/1(金)",
-        "1/2(土)"
+        "1/2(土)",
+        "1/3(日)"
       ],
       "deviations": [
         -2.2,
@@ -477,7 +494,8 @@
         0.0,
         -0.1,
         0.8,
-        -1.9
+        -2.0,
+        -4.5
       ],
       "baseline_avg": 5.8
     }
@@ -486,18 +504,18 @@
     "context_version": "3.2",
     "daily_pattern": {
       "opening_avg": 4.25,
-      "closing_avg": 5.25,
-      "front_to_back_change": 1.0,
-      "linear_slope_per_day": 0.186,
-      "daily_avg_stdev": 1.07,
-      "mean_absolute_day_change": 1.18,
+      "closing_avg": 2.55,
+      "front_to_back_change": -1.7,
+      "linear_slope_per_day": -0.296,
+      "daily_avg_stdev": 1.66,
+      "mean_absolute_day_change": 1.42,
       "largest_rise": {
         "change": 1.3000000000000003,
         "from_date": "2026/12/28",
         "to_date": "2026/12/29"
       },
       "largest_drop": {
-        "change": -2.6999999999999997,
+        "change": -2.8,
         "from_date": "2027/01/01",
         "to_date": "2027/01/02"
       },
@@ -506,8 +524,8 @@
         "value": 6.6
       },
       "coolest_average_day": {
-        "date": "2026/12/28",
-        "value": 3.6
+        "date": "2027/01/03",
+        "value": 1.3
       },
       "days_high_35_or_more": 0,
       "days_high_30_or_more": 0,
@@ -528,8 +546,8 @@
       "deviation_from_peer_average": null,
       "rank_warmest": 1,
       "rank_coldest": 1,
-      "sample_min": 5.1,
-      "sample_max": 5.1,
+      "sample_min": 4.5,
+      "sample_max": 4.5,
       "sample_stdev": 0.0
     },
     "recent_history": {
@@ -577,18 +595,18 @@
       ],
       "previous_period_count": 4,
       "previous_period_mean": 9.18,
-      "difference_from_previous_period_mean": -4.08
+      "difference_from_previous_period_mean": -4.68
     }
   },
   "analysis_meta": {
     "source": "draft",
     "analysis_available": false,
     "protocol_version": "3.2",
-    "generated_at": "2027-01-02T22:40:25.338135+09:00",
-    "data_fingerprint": "6b68cf04151ddca9c3ac",
+    "generated_at": "2027-01-03T00:20:16.527003+09:00",
+    "data_fingerprint": "39ce1a32e1ca9fc80e98",
     "period_closed": false,
-    "coverage_complete": false,
-    "observed_days": 6,
+    "coverage_complete": true,
+    "observed_days": 7,
     "expected_days": 7
   }
 }
